@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Burrow — Scent your sanctuary.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Caprasimo&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --soot:#1e1a17;
+    --beeswax:#f0bea4;
+    --terracotta:#c4673a;
+    --linen:#f5efe6;
+    --smoke:#a89f96;
+    --linen-deep: color-mix(in oklab, var(--linen), var(--soot) 6%);
+    --display:"Instrument Serif", "Times New Roman", serif;
+    --display-tracking: -0.015em;
+    --display-line: .92;
+    --display-weight: 400;
+    --body:"DM Sans", system-ui, sans-serif;
+    /* Energy-driven knobs */
+    --grain:.35;
+    --glow:1;
+    --motion:1;
+    --r-card:18px;
+    --r-big:32px;
+    --r-sticker:14px;
+    --jar-roll:30px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--linen);color:var(--soot);font-family:var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    overflow-x:hidden;
+    background-image:
+      radial-gradient(1100px 700px at 85% -10%, color-mix(in oklab, var(--beeswax), transparent 45%), transparent 60%),
+      radial-gradient(900px 600px at -10% 30%, color-mix(in oklab, var(--terracotta), transparent 82%), transparent 55%),
+      radial-gradient(700px 500px at 50% 110%, color-mix(in oklab, var(--smoke), transparent 70%), transparent 60%);
+    background-attachment: fixed;
+    transition: background-color .6s ease;
+  }
+  /* Grain overlay */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1000;mix-blend-mode:multiply;opacity:var(--grain);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.12  0 0 0 0 0.10  0 0 0 0 0.09  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    transition: opacity .5s ease;
+  }
+  ::selection{background:var(--terracotta);color:var(--linen)}
+
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+
+  /* ---------- NAV ---------- */
+  .nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(8px);background:rgba(245,239,230,.72);border-bottom:1px solid rgba(30,26,23,.08)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;max-width:1280px;margin:0 auto}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight: var(--display-weight, 400);font-size:28px;letter-spacing: var(--display-tracking, -.02em)}
+  .logo .flame{width:22px;height:28px;display:inline-block;position:relative}
+  .logo .flame::before,.logo .flame::after{content:"";position:absolute;inset:0;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;}
+  .logo .flame::before{background:var(--terracotta);transform:translateY(2px) scaleX(.85)}
+  .logo .flame::after{background:var(--beeswax);transform:translateY(6px) scale(.6);filter:blur(.2px)}
+  .logo .flame{animation:flicker 2.6s ease-in-out infinite}
+  @keyframes flicker{0%,100%{transform:rotate(-1deg) scaleY(1)}25%{transform:rotate(1.5deg) scaleY(1.05)}50%{transform:rotate(-.6deg) scaleY(.97)}75%{transform:rotate(1deg) scaleY(1.03)}}
+  .nav-links{display:flex;gap:34px;align-items:center}
+  .nav-links a{font-size:15px;font-weight:500;position:relative;padding:6px 0}
+  .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--terracotta);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .nav-links a:hover::after{transform:scaleX(1)}
+  .cart{display:inline-flex;align-items:center;gap:8px;background:var(--soot);color:var(--linen);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;transition:transform .2s, background .2s}
+  .cart:hover{transform:translateY(-1px);background:var(--terracotta)}
+  .cart .dot{width:6px;height:6px;border-radius:50%;background:var(--beeswax)}
+  .menu-btn{display:none;font-size:24px}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:80px 0 120px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--soot);opacity:.75}
+  .eyebrow::before{content:"";width:32px;height:1px;background:var(--soot);opacity:.5}
+  h1.hero-title{
+    font-family:var(--display);
+    font-weight: var(--display-weight, 400);
+    font-size:clamp(56px, 9vw, 132px);
+    line-height: var(--display-line, .92);
+    letter-spacing: var(--display-tracking, -.02em);
+    margin:24px 0 28px;
+    text-wrap:balance;
+  }
+  h1.hero-title .swash{color:var(--terracotta);font-style:italic;display:inline-block;transform:translateY(2px) rotate(-2deg)}
+  h1.hero-title .under{position:relative;display:inline-block;font-style: var(--accent-style, italic)}
+  h1.hero-title .under::after{
+    content:"";position:absolute;left:-2%;right:-2%;bottom:.08em;height:.18em;background:var(--beeswax);z-index:-1;border-radius:8px;
+    transform:scaleX(0);transform-origin:left;animation:swipe 1.1s .6s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  @keyframes swipe{to{transform:scaleX(1)}}
+  .hero-sub{font-size:19px;line-height:1.55;max-width:46ch;color:#3a322c;margin-bottom:36px}
+  .hero-cta-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:12px;
+    background:var(--soot);color:var(--linen);
+    padding:18px 28px;border-radius:999px;
+    font-weight:500;font-size:16px;
+    transition:transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s, background .25s;
+    box-shadow:0 10px 30px -10px rgba(30,26,23,.45);
+  }
+  .btn:hover{transform:translateY(-2px);background:var(--terracotta);box-shadow:0 18px 40px -12px rgba(196,103,58,.55)}
+  .btn .arrow{display:inline-block;transition:transform .25s}
+  .btn:hover .arrow{transform:translateX(4px)}
+  .btn.ghost{background:transparent;color:var(--soot);box-shadow:none;padding:14px 0;border-radius:0;border-bottom:2px solid var(--soot)}
+  .btn.ghost:hover{background:transparent;color:var(--terracotta);border-color:var(--terracotta);transform:none}
+
+  /* Hero art — the candle */
+  .hero-art{position:relative;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center}
+  .candle-stage{position:relative;width:78%;height:88%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .candle-jar{
+    width:78%;height:62%;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.18), transparent 30%, rgba(0,0,0,.08) 100%),
+      linear-gradient(180deg, color-mix(in oklab, var(--terracotta), white 18%), var(--terracotta) 60%, color-mix(in oklab, var(--terracotta), black 30%));
+    border-radius: var(--r-card) var(--r-card) var(--jar-roll) var(--jar-roll);
+    position:relative;
+    box-shadow: inset 0 -30px 60px rgba(0,0,0,.25), 0 30px 50px -20px rgba(30,26,23,.4);
+    transition: border-radius .5s ease, background .5s ease;
+  }
+  .candle-jar::before{content:"";position:absolute;inset:0;border-radius:inherit;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .14 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:overlay;opacity:.7}
+  .candle-label{
+    position:absolute;left:8%;right:8%;top:18%;bottom:18%;
+    background:var(--linen);border-radius:6px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:14px;
+    box-shadow:inset 0 0 0 1px rgba(30,26,23,.15);
+  }
+  .candle-label .no{font-size:11px;letter-spacing:.3em;color:var(--smoke);text-transform:uppercase}
+  .candle-label .nm{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:clamp(28px,3.4vw,42px);line-height:1;color:var(--soot);margin:6px 0 8px;letter-spacing: var(--display-tracking, -.01em)}
+  .candle-label .notes{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--soot);opacity:.7}
+  .candle-label .seal{margin-top:14px;width:38px;height:38px;border-radius:50%;background:var(--terracotta);display:flex;align-items:center;justify-content:center;color:var(--linen);font-family:var(--display);font-weight: var(--display-weight, 400);font-size:18px}
+  .wick{width:3px;height:34px;background:var(--soot);margin-bottom:-2px;border-radius:2px;position:relative;z-index:1}
+  .flame-big{width:30px;height:50px;position:relative;margin-bottom:-12px;z-index:2;animation:flicker 2.4s ease-in-out infinite;transform-origin:bottom center}
+  .flame-big::before,.flame-big::after{content:"";position:absolute;inset:0;border-radius:50% 50% 50% 50% / 65% 65% 40% 40%}
+  .flame-big::before{background:var(--terracotta)}
+  .flame-big::after{background:var(--beeswax);transform:translateY(8px) scale(.55);filter:blur(.4px)}
+  .glow{position:absolute;top:-10%;left:50%;transform:translateX(-50%);width:60%;height:60%;background:radial-gradient(closest-side, color-mix(in oklab, var(--beeswax), transparent 45%), transparent 70%);filter:blur(20px);pointer-events:none;opacity: var(--glow);transition:opacity .5s ease}
+
+  /* floating stickers */
+  .sticker{
+    position:absolute;background:var(--soot);color:var(--linen);
+    padding:14px 18px;border-radius: var(--r-sticker);font-size:13px;line-height:1.3;font-weight:500;
+    box-shadow:0 14px 30px -10px rgba(30,26,23,.4);
+    transition:transform .3s cubic-bezier(.2,.7,.2,1), border-radius .4s ease;
+  }
+  .sticker b{display:block;font-family:var(--display);font-weight: var(--display-weight, 400);font-size:18px;color:var(--beeswax);margin-bottom:2px}
+  .sticker.s1{top:6%;left:-4%;transform:rotate(-6deg)}
+  .sticker.s2{bottom:8%;right:-6%;background:var(--beeswax);color:var(--soot);transform:rotate(5deg)}
+  .sticker.s2 b{color:var(--terracotta)}
+  .hero-art:hover .sticker.s1{transform:rotate(-3deg) translateY(-4px)}
+  .hero-art:hover .sticker.s2{transform:rotate(2deg) translateY(-4px)}
+
+  /* Ticker */
+  .ticker{
+    margin-top:60px;border-top:1px solid rgba(30,26,23,.15);border-bottom:1px solid rgba(30,26,23,.15);
+    overflow:hidden;background: color-mix(in oklab, var(--beeswax), transparent 75%);transition:background .5s ease;
+  }
+  .ticker-track{display:flex;gap:48px;padding:18px 0;white-space:nowrap;animation:ticker calc(38s / var(--motion, 1)) linear infinite;font-family:var(--display);font-weight: var(--display-weight, 400);font-size:24px;color:var(--soot);letter-spacing: var(--display-tracking, -.01em)}
+  .ticker-track span{display:inline-flex;align-items:center;gap:48px}
+  .ticker-track .dot{width:8px;height:8px;background:var(--terracotta);border-radius:50%;display:inline-block}
+  @keyframes ticker{to{transform:translateX(-50%)}}
+
+  /* ---------- SECTION HEADERS ---------- */
+  section{padding:110px 0;position:relative}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:60px;flex-wrap:wrap}
+  .sec-head h2{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:clamp(42px,6vw,80px);line-height: var(--display-line, .95);letter-spacing: var(--display-tracking, -.02em);max-width:14ch}
+  .sec-head h2 em{font-style:italic;color:var(--terracotta)}
+  .sec-head p{max-width:42ch;font-size:17px;line-height:1.55;color:#3a322c}
+
+  /* ---------- PRODUCTS ---------- */
+  .products{padding-top:60px}
+  .product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .product{
+    position:relative;background:var(--linen-deep);border-radius: var(--r-card);padding:24px 22px 26px;
+    transition:transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s, background .4s, border-radius .4s;
+    cursor:pointer;overflow:hidden;
+  }
+  .product::before{
+    content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(80% 70% at 50% 0%, color-mix(in oklab, var(--beeswax), transparent 45%), transparent 70%);transition:opacity .4s;
+  }
+  .product:hover{transform:translateY(-6px);box-shadow:0 30px 50px -20px rgba(30,26,23,.3)}
+  .product:hover::before{opacity:1}
+  .product-vis{
+    aspect-ratio:1/1.05;border-radius:12px;margin-bottom:20px;
+    display:flex;align-items:flex-end;justify-content:center;padding:18px;
+    position:relative;overflow:hidden;
+  }
+  .product-vis .mini-jar{
+    width:62%;aspect-ratio:1/1.3;border-radius:10px 10px 16px 16px;position:relative;
+    box-shadow:inset 0 -16px 30px rgba(0,0,0,.18), 0 10px 24px -10px rgba(30,26,23,.35);
+    transition:transform .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .product:hover .mini-jar{transform:translateY(-4px) rotate(-2deg)}
+  .product-vis .mini-jar::after{
+    content:"";position:absolute;left:14%;right:14%;top:22%;bottom:22%;background:var(--linen);border-radius:3px;box-shadow:inset 0 0 0 1px rgba(30,26,23,.18);
+  }
+  .product-vis .mini-flame{
+    position:absolute;width:10px;height:18px;background:var(--terracotta);border-radius:50% 50% 50% 50% / 65% 65% 40% 40%;
+    left:50%;transform:translateX(-50%);top:18%;animation:flicker 2.4s ease-in-out infinite;
+  }
+  .product-vis .mini-flame::after{content:"";position:absolute;inset:0;background:var(--beeswax);border-radius:inherit;transform:translateY(5px) scale(.55)}
+  /* color variants */
+  .p1 .product-vis{background:linear-gradient(160deg,#efe4cf,#e3d4b3)}
+  .p1 .mini-jar{background:linear-gradient(180deg,#bca7d6,#8d76a8)}
+  .p2 .product-vis{background:linear-gradient(160deg,#dde6e4,#b9c9c6)}
+  .p2 .mini-jar{background:linear-gradient(180deg,#5e6d6a,#3b4845)}
+  .p3 .product-vis{background:linear-gradient(160deg,#ecd9bf,#d9bb8a)}
+  .p3 .mini-jar{background:linear-gradient(180deg,#8a5a35,#5d3a1f)}
+  .p4 .product-vis{background:linear-gradient(160deg,#f1e3c2,#e7cf95)}
+  .p4 .mini-jar{background:linear-gradient(180deg,#d4a04f,#a3722a)}
+
+  .product-vis .badge{
+    position:absolute;top:14px;left:14px;background:var(--soot);color:var(--linen);
+    font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:6px 10px;border-radius:999px;font-weight:600;
+  }
+  .product-vis .badge.tomato{background:var(--terracotta)}
+  .product-vis .badge.wax{background:var(--beeswax);color:var(--soot)}
+
+  .product h3{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:28px;line-height: var(--display-line, 1);letter-spacing: var(--display-tracking, -.01em);margin-bottom:8px;position:relative;z-index:1}
+  .product .notes{font-size:13px;line-height:1.5;color:#5b524a;margin-bottom:18px;position:relative;z-index:1}
+  .product-foot{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+  .price{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:22px;letter-spacing: var(--display-tracking, 0)}
+  .add{
+    width:36px;height:36px;border-radius:50%;background:var(--soot);color:var(--linen);
+    display:inline-flex;align-items:center;justify-content:center;font-size:18px;
+    transition:transform .25s, background .25s;
+  }
+  .product:hover .add{background:var(--terracotta);transform:rotate(90deg)}
+
+  /* ---------- BURROW BOX ---------- */
+  .box-section{background:var(--soot);color:var(--linen);border-radius: var(--r-big);margin:60px 28px;padding:0;position:relative;overflow:hidden;transition:border-radius .4s}
+  .box-section::before{
+    content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");pointer-events:none;
+  }
+  .box-section::after{
+    content:"";position:absolute;left:-10%;bottom:-40%;width:60%;aspect-ratio:1/1;border-radius:50%;
+    background:radial-gradient(closest-side, color-mix(in oklab, var(--terracotta), transparent 55%), transparent 70%);pointer-events:none;opacity: var(--glow);
+  }
+  .box-inner{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;padding:80px 80px;position:relative;z-index:1}
+  .box-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:var(--beeswax)}
+  .box-eyebrow::before{content:"";width:32px;height:1px;background:var(--beeswax)}
+  .box-section h2{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:clamp(48px,7vw,96px);line-height: var(--display-line, .95);letter-spacing: var(--display-tracking, -.02em);margin:20px 0 24px;color:var(--linen)}
+  .box-section h2 em{font-style:italic;color:var(--beeswax)}
+  .box-section .lede{font-size:18px;line-height:1.6;color:#d8cfc3;max-width:48ch;margin-bottom:28px}
+  .box-list{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:34px}
+  .box-list li{display:flex;align-items:flex-start;gap:14px;font-size:16px;color:#e7dfd2}
+  .box-list .tick{flex:none;width:24px;height:24px;border-radius:50%;background:var(--terracotta);color:var(--linen);display:inline-flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px}
+  .box-cta-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .btn.beeswax{background:var(--beeswax);color:var(--soot);box-shadow:0 14px 30px -8px color-mix(in oklab, var(--beeswax), transparent 55%)}
+  .btn.beeswax:hover{background:var(--terracotta);color:var(--linen);box-shadow:0 18px 40px -12px rgba(196,103,58,.55)}
+  .box-price{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:18px;color:var(--smoke)}
+  .box-price b{color:var(--linen);font-size:22px;font-family:var(--display);font-weight: var(--display-weight, 400)}
+
+  /* The box art */
+  .box-art{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+  .crate{
+    width:78%;aspect-ratio:1/.78;background:
+      linear-gradient(180deg, rgba(255,255,255,.06), transparent 30%, rgba(0,0,0,.2) 100%),
+      linear-gradient(180deg, color-mix(in oklab, var(--terracotta), black 12%), color-mix(in oklab, var(--terracotta), black 38%));
+    border-radius:6px 6px 10px 10px;position:relative;
+    transform:rotate(-4deg);
+    box-shadow:0 40px 60px -20px rgba(0,0,0,.5);
+    transition:transform .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .box-art:hover .crate{transform:rotate(-2deg) translateY(-4px)}
+  .crate::before{content:"";position:absolute;inset:8% 8% 8% 8%;border:1px dashed rgba(245,239,230,.4);border-radius:4px}
+  .crate-label{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(2deg);
+    background:var(--linen);color:var(--soot);padding:14px 22px;border-radius:8px;
+    box-shadow:0 16px 30px -8px rgba(0,0,0,.4);
+    text-align:center;
+  }
+  .crate-label .month{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--terracotta);font-weight:600}
+  .crate-label .ttl{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:30px;line-height:1;margin-top:4px;letter-spacing: var(--display-tracking, -.01em)}
+  .ribbon{
+    position:absolute;left:48%;top:-4%;bottom:-4%;width:14%;
+    background:linear-gradient(90deg, rgba(0,0,0,.15), transparent 40%, transparent 60%, rgba(0,0,0,.15)),
+               var(--terracotta);
+    transform:rotate(-4deg);
+  }
+  .box-tape{position:absolute;top:-14px;left:30%;width:40%;height:36px;background: color-mix(in oklab, var(--beeswax), transparent 15%);transform:rotate(-6deg);border-radius:2px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+  .box-tape::before{content:"BURROW · BURROW · BURROW";display:block;font-family:var(--display);font-weight: var(--display-weight, 400);font-size:12px;letter-spacing:.12em;color:var(--soot);text-align:center;line-height:36px;opacity:.7}
+
+  /* ---------- STORY ---------- */
+  .story{padding:140px 0}
+  .story-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:80px;align-items:center}
+  .story-img{
+    aspect-ratio:4/5;border-radius: var(--r-card);position:relative;overflow:hidden;
+    background:
+      repeating-linear-gradient(45deg, rgba(30,26,23,.06) 0 2px, transparent 2px 16px),
+      linear-gradient(160deg, color-mix(in oklab, var(--linen), var(--terracotta) 35%), var(--terracotta));
+    box-shadow:0 30px 50px -20px rgba(30,26,23,.4);
+    transition: border-radius .4s, background .5s;
+  }
+  .story-img .tag{
+    position:absolute;left:24px;bottom:24px;background:var(--linen);padding:10px 14px;border-radius:8px;
+    font-family:var(--body);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--soot);font-weight:600;
+  }
+  .story-img .stamp{
+    position:absolute;top:24px;right:24px;width:96px;height:96px;border:2px dashed var(--linen);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;
+    color:var(--linen);font-family:var(--display);font-weight: var(--display-weight, 400);font-size:14px;line-height:1.1;
+    transform:rotate(-8deg);
+    animation:spin calc(24s / var(--motion, 1)) linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(352deg)}}
+  .story h2{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:clamp(44px,6.4vw,86px);line-height: var(--display-line, .95);letter-spacing: var(--display-tracking, -.02em);margin-bottom:28px}
+  .story h2 em{font-style:italic;color:var(--terracotta)}
+  .story p{font-size:18px;line-height:1.65;color:#3a322c;margin-bottom:18px;max-width:54ch}
+  .story p b{color:var(--soot);font-weight:600}
+  .story .sig{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:32px;color:var(--soot);margin-top:22px;display:inline-block;transform:rotate(-3deg);letter-spacing: var(--display-tracking, -.01em)}
+  .story .sig small{font-family:var(--body);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--smoke);display:block;margin-top:6px;transform:rotate(3deg)}
+
+  /* ---------- FOOTER / SIGNUP ---------- */
+  footer{background:var(--beeswax);color:var(--soot);position:relative;overflow:hidden}
+  footer::before{
+    content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 .12  0 0 0 0 .10  0 0 0 0 .09  0 0 0 .25 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");pointer-events:none;mix-blend-mode:multiply;opacity:.6;
+  }
+  .signup{padding:120px 0 60px;position:relative;z-index:1}
+  .signup-inner{text-align:center;max-width:880px;margin:0 auto}
+  .signup h2{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:clamp(48px,7.5vw,110px);line-height: var(--display-line, .92);letter-spacing: var(--display-tracking, -.02em);margin-bottom:18px}
+  .signup h2 em{font-style:italic;color:var(--terracotta)}
+  .signup p{font-size:18px;line-height:1.5;max-width:48ch;margin:0 auto 40px;color:#3a322c}
+  .form{display:flex;gap:8px;background:var(--linen);padding:8px;border-radius:999px;max-width:520px;margin:0 auto;box-shadow:0 20px 40px -16px rgba(30,26,23,.3)}
+  .form input{
+    flex:1;border:0;background:transparent;padding:14px 20px;font:inherit;color:var(--soot);outline:none;
+  }
+  .form input::placeholder{color:var(--smoke)}
+  .form button{
+    background:var(--soot);color:var(--linen);padding:14px 24px;border-radius:999px;font-weight:500;
+    transition:background .25s, transform .25s;
+  }
+  .form button:hover{background:var(--terracotta);transform:translateY(-1px)}
+  .form-note{font-size:13px;color:#5b524a;margin-top:18px}
+
+  .foot-grid{
+    margin-top:90px;padding:50px 0 30px;border-top:1px solid rgba(30,26,23,.2);
+    display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;position:relative;z-index:1;
+  }
+  .foot-grid h4{font-family:var(--display);font-weight: var(--display-weight, 400);font-size:20px;margin-bottom:14px;letter-spacing: var(--display-tracking, -.01em)}
+  .foot-grid ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .foot-grid li a{font-size:14px;color:#3a322c;transition:color .2s}
+  .foot-grid li a:hover{color:var(--terracotta)}
+  .foot-blurb{font-size:14px;line-height:1.6;color:#3a322c;max-width:32ch;margin-top:14px}
+  .credit{padding:20px 0 32px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(30,26,23,.2);font-size:13px;color:#3a322c;position:relative;z-index:1;flex-wrap:wrap;gap:10px}
+
+  /* ---------- REVEAL ANIMATION ---------- */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.d1{transition-delay:.08s}
+  .reveal.d2{transition-delay:.16s}
+  .reveal.d3{transition-delay:.24s}
+  .reveal.d4{transition-delay:.32s}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:980px){
+    .hero-grid{grid-template-columns:1fr;gap:30px}
+    .hero{padding:50px 0 80px}
+    .hero-art{aspect-ratio:1/1;max-width:480px;margin:0 auto}
+    .product-grid{grid-template-columns:repeat(2,1fr)}
+    .box-inner{grid-template-columns:1fr;padding:60px 36px;gap:40px}
+    .box-section{margin:40px 16px}
+    .story-grid{grid-template-columns:1fr;gap:40px}
+    .story-img{max-width:480px;margin:0 auto}
+    .foot-grid{grid-template-columns:1fr 1fr;gap:30px}
+    section{padding:70px 0}
+    .nav-links{display:none}
+    .menu-btn{display:inline-flex}
+    .sticker.s1{left:0}
+    .sticker.s2{right:0}
+  }
+  @media (max-width:520px){
+    .product-grid{grid-template-columns:1fr}
+    .form{flex-direction:column;border-radius:24px;padding:14px}
+    .form button{width:100%}
+    .credit{flex-direction:column;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" data-screen-label="01 Nav">
+  <div class="nav-inner">
+    <a class="logo" href="#">
+      <span class="flame" aria-hidden="true"></span>
+      <span>Burrow</span>
+    </a>
+    <div class="nav-links">
+      <a href="#shop">Candles</a>
+      <a href="#box">The Burrow Box</a>
+      <a href="#story">Our Story</a>
+      <a href="#signup">Journal</a>
+    </div>
+    <a class="cart" href="#">
+      <span class="dot"></span>
+      Cart · 2
+    </a>
+    <button class="menu-btn" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" data-screen-label="02 Hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow reveal">Small-batch · Hand-poured in Maine</span>
+        <h1 class="hero-title reveal d1">
+          Scent your <span class="under">sanctuary</span>,<br/>
+          <span class="swash">stay</span> a while.
+        </h1>
+        <p class="hero-sub reveal d2">
+          Candles, melts, and sprays for the kind of evenings where the only thing
+          on the schedule is &ldquo;become one with the couch.&rdquo; We make the smells; you make the plans (or don&rsquo;t).
+        </p>
+        <div class="hero-cta-row reveal d3">
+          <a class="btn" href="#shop">
+            Shop candles
+            <span class="arrow">→</span>
+          </a>
+          <a class="btn ghost" href="#box">Or join the Burrow Box</a>
+        </div>
+      </div>
+      <div class="hero-art reveal d2">
+        <div class="glow"></div>
+        <div class="sticker s1"><b>No. 04</b>Sunday Nap<br/>burns 48 hrs</div>
+        <div class="sticker s2"><b>New</b>Bread Hour<br/>is back, finally</div>
+        <div class="candle-stage">
+          <div class="flame-big" aria-hidden="true"></div>
+          <div class="wick" aria-hidden="true"></div>
+          <div class="candle-jar">
+            <div class="candle-label">
+              <span class="no">No. 04 · 8 oz</span>
+              <span class="nm">Sunday Nap</span>
+              <span class="notes">Lavender · Oat milk · Cashmere</span>
+              <span class="seal">B</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>
+        Free shipping over $60 <em class="dot"></em>
+        Made in tiny batches <em class="dot"></em>
+        Cotton wicks, clean burn <em class="dot"></em>
+        Refills welcome <em class="dot"></em>
+        Pet &amp; couch friendly <em class="dot"></em>
+        Phthalate-free fragrances <em class="dot"></em>
+      </span>
+      <span>
+        Free shipping over $60 <em class="dot"></em>
+        Made in tiny batches <em class="dot"></em>
+        Cotton wicks, clean burn <em class="dot"></em>
+        Refills welcome <em class="dot"></em>
+        Pet &amp; couch friendly <em class="dot"></em>
+        Phthalate-free fragrances <em class="dot"></em>
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- PRODUCTS -->
+<section class="products" id="shop" data-screen-label="03 Products">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="reveal">A few of our <em>favorite</em> rooms,<br/>now in candle form.</h2>
+      <p class="reveal d1">
+        Each one is hand-poured in 8&nbsp;oz amber glass, with a coconut-soy wax blend
+        and a cotton wick that won&rsquo;t mushroom on you. Pour, light, slouch.
+      </p>
+    </div>
+
+    <div class="product-grid">
+      <article class="product p1 reveal" tabindex="0">
+        <div class="product-vis">
+          <span class="badge wax">Bestseller</span>
+          <div class="mini-jar"></div>
+          <div class="mini-flame"></div>
+        </div>
+        <h3>Sunday Nap</h3>
+        <p class="notes">Lavender · Oat milk · Warm cashmere</p>
+        <div class="product-foot">
+          <span class="price">$36</span>
+          <button class="add" aria-label="Add to cart">+</button>
+        </div>
+      </article>
+
+      <article class="product p2 reveal d1" tabindex="0">
+        <div class="product-vis">
+          <span class="badge">Top shelf</span>
+          <div class="mini-jar"></div>
+          <div class="mini-flame"></div>
+        </div>
+        <h3>Cabin Rain</h3>
+        <p class="notes">Cedar · Petrichor · Smoked vanilla</p>
+        <div class="product-foot">
+          <span class="price">$38</span>
+          <button class="add" aria-label="Add to cart">+</button>
+        </div>
+      </article>
+
+      <article class="product p3 reveal d2" tabindex="0">
+        <div class="product-vis">
+          <span class="badge tomato">Staff pick</span>
+          <div class="mini-jar"></div>
+          <div class="mini-flame"></div>
+        </div>
+        <h3>Old Pages</h3>
+        <p class="notes">Worn leather · Library dust · Dried tobacco</p>
+        <div class="product-foot">
+          <span class="price">$38</span>
+          <button class="add" aria-label="Add to cart">+</button>
+        </div>
+      </article>
+
+      <article class="product p4 reveal d3" tabindex="0">
+        <div class="product-vis">
+          <span class="badge wax">New</span>
+          <div class="mini-jar"></div>
+          <div class="mini-flame"></div>
+        </div>
+        <h3>Bread Hour</h3>
+        <p class="notes">Brown butter · Honey · Malted wheat</p>
+        <div class="product-foot">
+          <span class="price">$36</span>
+          <button class="add" aria-label="Add to cart">+</button>
+        </div>
+      </article>
+    </div>
+
+    <div style="margin-top:50px;display:flex;justify-content:center" class="reveal">
+      <a class="btn ghost" href="#">Browse all 14 scents →</a>
+    </div>
+  </div>
+</section>
+
+<!-- BURROW BOX -->
+<section id="box" data-screen-label="04 Burrow Box" style="padding:40px 0">
+  <div class="box-section">
+    <div class="box-inner">
+      <div>
+        <span class="box-eyebrow reveal">The Burrow Box</span>
+        <h2 class="reveal d1">A new reason<br/>to <em>stay in.</em></h2>
+        <p class="lede reveal d2">
+          Every month, we ship a freshly poured 8&nbsp;oz candle, a complementary wax melt,
+          and a tiny, surprisingly thoughtful extra (matchbook, slipper sock, a really good
+          snack — we&rsquo;re not telling). Skip, swap, or cancel any time, no hard feelings.
+        </p>
+        <ul class="box-list reveal d3">
+          <li><span class="tick">✓</span> One full-size candle, hand-poured the week it ships</li>
+          <li><span class="tick">✓</span> A matching wax melt for the office or the closet</li>
+          <li><span class="tick">✓</span> A small surprise that has nothing to do with candles</li>
+          <li><span class="tick">✓</span> First dibs on new scents before they go public</li>
+        </ul>
+        <div class="box-cta-row reveal d4">
+          <a class="btn beeswax" href="#">
+            Start the box
+            <span class="arrow">→</span>
+          </a>
+          <span class="box-price">from <b>$34</b>/month · free shipping</span>
+        </div>
+      </div>
+
+      <div class="box-art reveal d2" aria-hidden="true">
+        <div class="crate">
+          <div class="ribbon"></div>
+          <div class="box-tape"></div>
+          <div class="crate-label">
+            <span class="month">May · No. 14</span>
+            <span class="ttl">The Den</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section class="story" id="story" data-screen-label="05 Story">
+  <div class="wrap">
+    <div class="story-grid">
+      <div class="story-img reveal" aria-hidden="true">
+        <div class="stamp">
+          POURED · IN · MAINE ·<br/>SINCE · 2021 ·
+        </div>
+        <span class="tag">Our kitchen, ~ 7pm</span>
+      </div>
+      <div>
+        <span class="eyebrow reveal">Hi, we&rsquo;re Burrow</span>
+        <h2 class="reveal d1">Two sisters, one <em>tiny</em> kitchen,<br/>too many candles.</h2>
+        <p class="reveal d2">
+          <b>Burrow started in 2021</b> on a snow day in Portland, with a thrifted double boiler
+          and the very reasonable belief that the candle aisle had given up on us. So we
+          started pouring our own — for the gloomy Tuesdays, the rainy Sundays, the
+          &ldquo;please-let-this-week-be-over&rdquo; Thursdays.
+        </p>
+        <p class="reveal d3">
+          We use a coconut-soy blend, cotton wicks, and fragrances made without
+          phthalates or anything you&rsquo;d rather not breathe in. Everything is poured,
+          labeled, and packed by us (and sometimes Lucy, the shop dog, in a supervisory capacity).
+        </p>
+        <span class="sig reveal d4">
+          — Nora &amp; Sasha
+          <small>Founders · Chief Pourers</small>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="signup" data-screen-label="06 Footer">
+  <div class="signup">
+    <div class="wrap signup-inner">
+      <h2 class="reveal">Get cozy in your <em>inbox.</em></h2>
+      <p class="reveal d1">
+        One short letter a month: a new scent, a small playlist, a recipe that&rsquo;s mostly butter.
+        No spam, no &ldquo;FINAL HOURS&rdquo; — just an excuse to slow down a little.
+      </p>
+      <form class="form reveal d2" onsubmit="handleSignup(event)">
+        <input type="email" required placeholder="your@email.com" aria-label="Email" />
+        <button type="submit">Light me up</button>
+      </form>
+      <p class="form-note reveal d3" id="form-note">Unsubscribe in one click. We mean it.</p>
+    </div>
+
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <a class="logo" href="#" style="font-size:26px"><span class="flame"></span><span>Burrow</span></a>
+          <p class="foot-blurb">Small-batch candles &amp; home fragrance,<br/>hand-poured in Portland, Maine.<br/>Scent your sanctuary.</p>
+        </div>
+        <div>
+          <h4>Shop</h4>
+          <ul>
+            <li><a href="#">All candles</a></li>
+            <li><a href="#">Wax melts</a></li>
+            <li><a href="#">Room sprays</a></li>
+            <li><a href="#">Refills</a></li>
+            <li><a href="#">Gift cards</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Hang out</h4>
+          <ul>
+            <li><a href="#">Our story</a></li>
+            <li><a href="#">The Burrow Box</a></li>
+            <li><a href="#">Journal</a></li>
+            <li><a href="#">Wholesale</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>The fine print</h4>
+          <ul>
+            <li><a href="#">Shipping &amp; returns</a></li>
+            <li><a href="#">Candle care</a></li>
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Contact us</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="credit">
+        <span>© 2026 Burrow Studio · Made warmly in Maine</span>
+        <span>Instagram · TikTok · Pinterest</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveals
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:.14, rootMargin:"0px 0px -40px 0px"});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // Parallax-y hero candle
+  const stage = document.querySelector('.candle-stage');
+  const heroArt = document.querySelector('.hero-art');
+  if(stage && heroArt){
+    heroArt.addEventListener('mousemove', (e)=>{
+      const r = heroArt.getBoundingClientRect();
+      const x = (e.clientX - r.left)/r.width - .5;
+      const y = (e.clientY - r.top)/r.height - .5;
+      stage.style.transform = `translate3d(${x*-14}px, ${y*-10}px, 0) rotate(${x*1.5}deg)`;
+    });
+    heroArt.addEventListener('mouseleave', ()=>{ stage.style.transform = ''; });
+  }
+
+  // Cart counter (just for fun)
+  document.querySelectorAll('.add').forEach(btn=>{
+    btn.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      const cart = document.querySelector('.cart');
+      const n = parseInt(cart.textContent.replace(/\D/g,''),10) + 1;
+      cart.innerHTML = `<span class="dot"></span> Cart · ${n}`;
+      btn.textContent = '✓';
+      btn.style.background = 'var(--beeswax)';
+      btn.style.color = 'var(--soot)';
+      setTimeout(()=>{ btn.textContent='+'; btn.style.background=''; btn.style.color=''; }, 1100);
+    });
+  });
+
+  // Email signup
+  function handleSignup(e){
+    e.preventDefault();
+    const input = e.target.querySelector('input');
+    const note = document.getElementById('form-note');
+    note.textContent = `Welcome in. Check ${input.value} for a little hello.`;
+    note.style.color = 'var(--soot)';
+    note.style.fontWeight = '600';
+    input.value = '';
+  }
+
+  // Mobile menu (very lite)
+  document.querySelector('.menu-btn')?.addEventListener('click',()=>{
+    const links = document.querySelector('.nav-links');
+    if(!links) return;
+    const open = links.style.display === 'flex';
+    links.style.display = open ? '' : 'flex';
+    links.style.position = 'absolute';
+    links.style.top = '64px';
+    links.style.right = '20px';
+    links.style.flexDirection = 'column';
+    links.style.background = 'var(--linen)';
+    links.style.padding = '18px 22px';
+    links.style.borderRadius = '14px';
+    links.style.boxShadow = '0 20px 40px -16px rgba(30,26,23,.3)';
+  });
+</script>
+
+<!-- ─── TWEAKS ─────────────────────────────────────────────────────── -->
+<div id="tweaks-root"></div>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel">
+  // Persisted tweak defaults. The block between the markers is rewritten
+  // on disk by the host whenever the user changes a setting.
+  const BURROW_TWEAKS = /*EDITMODE-BEGIN*/{
+    "mood": [
+      "#c4673a",
+      "#f0bea4",
+      "#f5efe6",
+      "#1e1a17",
+      "#a89f96"
+    ],
+    "voice": "block",
+    "energy": "cozy"
+  }/*EDITMODE-END*/;
+
+  // Curated palettes. Order is fixed: [terracotta, beeswax, linen, soot, smoke]
+  const MOODS = [
+    ["#c4673a","#f0bea4","#f5efe6","#1e1a17","#a89f96"], // Hearth Blush (default)
+    ["#c4673a","#f2d97e","#f5efe6","#1e1a17","#a89f96"], // Hearth Honey (original)
+    ["#b8553a","#d4a44e","#ecdcc5","#14110d","#8a7e72"], // Den (moody amber)
+    ["#8b6b3a","#b3c188","#ece6d2","#1f2520","#98a094"], // Garden (sage)
+  ];
+
+  const VOICES = {
+    serif:  { family: '"Instrument Serif", "Times New Roman", serif', weight: 400, line: '.92', tracking: '-.015em', accent: 'italic' },
+    chunky: { family: '"Caprasimo", "Times New Roman", serif',        weight: 400, line: '.92', tracking: '-.02em',  accent: 'italic' },
+    block:  { family: '"Bricolage Grotesque", system-ui, sans-serif', weight: 800, line: '.88', tracking: '-.035em', accent: 'italic' },
+  };
+
+  const ENERGIES = {
+    hush: { grain: .15, glow: .35, motion: 1.4, rCard: '6px',  rBig: '14px', rSticker: '6px',  jarRoll: '10px' },
+    cozy: { grain: .35, glow: 1.0, motion: 1.0, rCard: '18px', rBig: '32px', rSticker: '14px', jarRoll: '30px' },
+    loud: { grain: .55, glow: 1.6, motion: .78, rCard: '28px', rBig: '48px', rSticker: '22px', jarRoll: '44px' },
+  };
+
+  function applyTweaks(t){
+    const r = document.documentElement.style;
+    const [terracotta, beeswax, linen, soot, smoke] = t.mood;
+    r.setProperty('--terracotta', terracotta);
+    r.setProperty('--beeswax', beeswax);
+    r.setProperty('--linen', linen);
+    r.setProperty('--soot', soot);
+    r.setProperty('--smoke', smoke);
+
+    const v = VOICES[t.voice] || VOICES.serif;
+    r.setProperty('--display', v.family);
+    r.setProperty('--display-weight', v.weight);
+    r.setProperty('--display-line', v.line);
+    r.setProperty('--display-tracking', v.tracking);
+    r.setProperty('--accent-style', v.accent);
+
+    const e = ENERGIES[t.energy] || ENERGIES.cozy;
+    r.setProperty('--grain', e.grain);
+    r.setProperty('--glow', e.glow);
+    r.setProperty('--motion', e.motion);
+    r.setProperty('--r-card', e.rCard);
+    r.setProperty('--r-big', e.rBig);
+    r.setProperty('--r-sticker', e.rSticker);
+    r.setProperty('--jar-roll', e.jarRoll);
+  }
+
+  function BurrowTweaks(){
+    const [t, setTweak] = useTweaks(BURROW_TWEAKS);
+    React.useEffect(() => { applyTweaks(t); }, [t]);
+    return (
+      <TweaksPanel title="Burrow · Tweaks">
+        <TweakSection label="Mood" />
+        <TweakColor
+          label="Palette"
+          value={t.mood}
+          options={MOODS}
+          onChange={(v) => setTweak('mood', v)}
+        />
+
+        <TweakSection label="Voice" />
+        <TweakRadio
+          label="Display font"
+          value={t.voice}
+          options={[
+            { value: 'serif',  label: 'Serif' },
+            { value: 'chunky', label: 'Chunky' },
+            { value: 'block',  label: 'Block' },
+          ]}
+          onChange={(v) => setTweak('voice', v)}
+        />
+
+        <TweakSection label="Energy" />
+        <TweakRadio
+          label="Vibe"
+          value={t.energy}
+          options={[
+            { value: 'hush', label: 'Hush' },
+            { value: 'cozy', label: 'Cozy' },
+            { value: 'loud', label: 'Loud' },
+          ]}
+          onChange={(v) => setTweak('energy', v)}
+        />
+      </TweaksPanel>
+    );
+  }
+
+  // Apply defaults immediately so refresh lands in the right state
+  // even before React mounts.
+  applyTweaks(BURROW_TWEAKS);
+
+  ReactDOM.createRoot(document.getElementById('tweaks-root'))
+    .render(<BurrowTweaks />);
+</script>
+
+</body>
+</html>

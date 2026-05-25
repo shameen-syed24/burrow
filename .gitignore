@@ -1,0 +1,41 @@
+# ── macOS system files ──────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.AppleDouble
+.LSOverride
+
+# ── Editor & IDE files ──────────────────────────────────────────
+# VS Code
+.vscode/
+
+# JetBrains (WebStorm, etc.)
+.idea/
+*.iml
+
+# Vim / Neovim
+*.swp
+*.swo
+*~
+
+# Emacs
+\#*\#
+.\#*
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ── Node / npm (if you ever add a build step) ───────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.npm
+
+# ── Misc ────────────────────────────────────────────────────────
+*.log
+.env
+.env.local
+Thumbs.db

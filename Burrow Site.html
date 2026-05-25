@@ -1,0 +1,1798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Burrow — Scent your sanctuary.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Caprasimo&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --soot:#1e1a17;
+    --beeswax:#f0bea4;
+    --terracotta:#c4673a;
+    --linen:#f5efe6;
+    --smoke:#a89f96;
+    --linen-deep: color-mix(in oklab, var(--linen), var(--soot) 6%);
+    --display:"Bricolage Grotesque", system-ui, sans-serif;
+    --display-weight: 800;
+    --display-line: .88;
+    --display-tracking: -.035em;
+    --body:"DM Sans", system-ui, sans-serif;
+    --grain:.35;
+    --glow:1;
+    --motion:1;
+    --r-card:18px;
+    --r-big:32px;
+    --r-sticker:14px;
+    --jar-roll:30px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--linen);color:var(--soot);font-family:var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    overflow-x:hidden;min-height:100vh;
+    background-image:
+      radial-gradient(1100px 700px at 85% -10%, color-mix(in oklab, var(--beeswax), transparent 45%), transparent 60%),
+      radial-gradient(900px 600px at -10% 30%, color-mix(in oklab, var(--terracotta), transparent 82%), transparent 55%),
+      radial-gradient(700px 500px at 50% 110%, color-mix(in oklab, var(--smoke), transparent 70%), transparent 60%);
+    background-attachment: fixed;
+    transition: background-color .6s ease;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1000;mix-blend-mode:multiply;opacity:var(--grain);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.12  0 0 0 0 0.10  0 0 0 0 0.09  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    transition: opacity .5s ease;
+  }
+  ::selection{background:var(--terracotta);color:var(--linen)}
+
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+  .display{font-family:var(--display);font-weight:var(--display-weight);line-height:var(--display-line);letter-spacing:var(--display-tracking)}
+
+  /* ---------- NAV ---------- */
+  .nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);background:color-mix(in oklab, var(--linen), transparent 25%);border-bottom:1px solid rgba(30,26,23,.08)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;max-width:1280px;margin:0 auto;gap:24px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:var(--display-weight);font-size:28px;letter-spacing:var(--display-tracking);cursor:pointer}
+  .logo .flame{width:22px;height:28px;display:inline-block;position:relative}
+  .logo .flame::before,.logo .flame::after{content:"";position:absolute;inset:0;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;}
+  .logo .flame::before{background:var(--terracotta);transform:translateY(2px) scaleX(.85)}
+  .logo .flame::after{background:var(--beeswax);transform:translateY(6px) scale(.6);filter:blur(.2px)}
+  .logo .flame{animation:flicker 2.6s ease-in-out infinite}
+  @keyframes flicker{0%,100%{transform:rotate(-1deg) scaleY(1)}25%{transform:rotate(1.5deg) scaleY(1.05)}50%{transform:rotate(-.6deg) scaleY(.97)}75%{transform:rotate(1deg) scaleY(1.03)}}
+
+  .nav-links{display:flex;gap:30px;align-items:center}
+  .nav-links a{font-size:15px;font-weight:500;position:relative;padding:6px 0;cursor:pointer}
+  .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--terracotta);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .nav-links a:hover::after,.nav-links a.current::after{transform:scaleX(1)}
+  .nav-links a.current{color:var(--terracotta)}
+  .cart-btn{position:relative;width:42px;height:42px;border-radius:999px;background:var(--soot);color:var(--linen);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s, transform .2s;border:0}
+  .cart-btn:hover{background:var(--terracotta);transform:translateY(-1px)}
+  .cart-btn:active{transform:translateY(0)}
+  .cart-icon{width:20px;height:20px;display:block}
+  .cart-badge{position:absolute;top:-5px;right:-5px;background:var(--beeswax);color:var(--soot);min-width:22px;height:22px;border-radius:999px;font-size:11px;font-weight:700;line-height:22px;text-align:center;padding:0 6px;border:2px solid var(--linen);transition:transform .2s, opacity .2s}
+  .cart-badge[data-empty="1"]{opacity:0;transform:scale(.4)}
+  .cart-btn.bump .cart-badge{animation:bump .45s cubic-bezier(.3,.7,.2,1.4)}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+
+  /* Cart slide-out */
+  .cart-overlay{position:fixed;inset:0;background:rgba(30,26,23,.5);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .35s ease;z-index:200}
+  body.cart-open .cart-overlay{opacity:1;pointer-events:auto}
+  .cart-panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--linen);transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.7,.2,1);z-index:210;display:flex;flex-direction:column;box-shadow:-30px 0 60px -20px rgba(30,26,23,.35)}
+  body.cart-open .cart-panel{transform:none}
+  .cart-head{display:flex;align-items:center;justify-content:space-between;padding:24px 28px;border-bottom:1px solid rgba(30,26,23,.08)}
+  .cart-head h3{font-family:var(--display);font-weight:var(--display-weight);font-size:28px;letter-spacing:var(--display-tracking);line-height:1}
+  .cart-head small{display:block;font-family:var(--body);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--smoke);margin-top:4px}
+  .cart-close{width:36px;height:36px;border-radius:999px;background:rgba(30,26,23,.06);display:inline-flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;transition:background .2s, transform .2s;border:0;color:var(--soot)}
+  .cart-close:hover{background:rgba(30,26,23,.12);transform:rotate(90deg)}
+  .cart-items{flex:1;overflow-y:auto;padding:0 28px}
+  .cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;text-align:center;color:#5b524a;gap:14px;font-size:14px;line-height:1.55}
+  .cart-empty b{font-family:var(--display);font-weight:var(--display-weight);color:var(--soot);font-size:24px;letter-spacing:var(--display-tracking);display:block}
+  .cart-empty-flame{width:42px;height:54px;position:relative;margin-bottom:6px}
+  .cart-empty-flame::before,.cart-empty-flame::after{content:"";position:absolute;inset:0;border-radius:50% 50% 50% 50% / 65% 65% 40% 40%}
+  .cart-empty-flame::before{background:var(--terracotta);opacity:.4}
+  .cart-empty-flame::after{background:var(--beeswax);transform:translateY(10px) scale(.55);filter:blur(.4px);opacity:.5}
+  .cart-item{display:grid;grid-template-columns:64px 1fr auto;gap:14px;padding:20px 0;border-bottom:1px solid rgba(30,26,23,.08);align-items:flex-start;animation:cartIn .35s cubic-bezier(.2,.7,.2,1)}
+  .cart-item:last-child{border-bottom:0}
+  @keyframes cartIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+  .cart-swatch{width:64px;height:78px;border-radius:8px 8px 14px 14px;position:relative;box-shadow:inset 0 -12px 22px rgba(0,0,0,.18), 0 4px 12px -4px rgba(30,26,23,.25)}
+  .cart-swatch::after{content:"";position:absolute;left:16%;right:16%;top:22%;bottom:22%;background:var(--linen);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(30,26,23,.18)}
+  .cart-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .cart-info h4{font-family:var(--display);font-weight:var(--display-weight);font-size:19px;letter-spacing:var(--display-tracking);line-height:1.1}
+  .cart-info .ci-notes{font-size:12px;color:#5b524a;line-height:1.4}
+  .cart-info .qty-row{display:flex;align-items:center;gap:14px;margin-top:10px}
+  .qty{display:inline-flex;align-items:center;background:rgba(30,26,23,.06);border-radius:999px;padding:2px}
+  .qty button{width:26px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;color:var(--soot);transition:background .2s;border:0;background:transparent}
+  .qty button:hover{background:rgba(30,26,23,.1)}
+  .qty .count{min-width:22px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--soot)}
+  .ci-remove{font-size:12px;color:var(--smoke);cursor:pointer;text-decoration:underline;background:none;border:0;padding:0}
+  .ci-remove:hover{color:var(--terracotta)}
+  .cart-price{font-family:var(--display);font-weight:var(--display-weight);font-size:18px;letter-spacing:var(--display-tracking);text-align:right;white-space:nowrap}
+  .cart-foot{padding:22px 28px 28px;border-top:1px solid rgba(30,26,23,.1);background:color-mix(in oklab, var(--linen), var(--soot) 3%)}
+  .cart-totals{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .cart-totals .row{display:flex;justify-content:space-between;align-items:baseline}
+  .cart-totals .row span:first-child{font-size:14px;color:#5b524a}
+  .cart-totals .row.sub{margin-top:8px;padding-top:10px;border-top:1px solid rgba(30,26,23,.08)}
+  .cart-totals .row.sub span:first-child{font-size:16px;color:var(--soot);font-weight:500}
+  .cart-totals .row .amt{font-family:var(--display);font-weight:var(--display-weight);font-size:16px;letter-spacing:var(--display-tracking)}
+  .cart-totals .row.sub .amt{font-size:32px}
+  .cart-note{font-size:12px;color:var(--smoke);margin-bottom:18px;line-height:1.4}
+  .cart-checkout{width:100%;justify-content:center;background:var(--beeswax);color:var(--soot);box-shadow:0 14px 30px -8px color-mix(in oklab, var(--beeswax), transparent 55%)}
+  .cart-checkout:hover{background:var(--terracotta);color:var(--linen)}
+  .cart-checkout:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;background:rgba(30,26,23,.1);color:var(--smoke)}
+  .menu-btn{display:none;font-size:22px;cursor:pointer;width:34px;height:34px;align-items:center;justify-content:center;border-radius:8px}
+  .menu-btn:hover{background:rgba(30,26,23,.06)}
+
+  /* ---------- PAGES & TRANSITIONS ---------- */
+  .page{display:none}
+  .page.active{display:block;animation:fadeIn .55s cubic-bezier(.2,.7,.2,1)}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  section{padding:90px 0;position:relative}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--soot);opacity:.75}
+  .eyebrow::before{content:"";width:32px;height:1px;background:var(--soot);opacity:.5}
+
+  /* ---------- BUTTONS ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:12px;
+    background:var(--soot);color:var(--linen);
+    padding:18px 28px;border-radius:999px;
+    font-weight:500;font-size:16px;cursor:pointer;
+    transition:transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s, background .25s;
+    box-shadow:0 10px 30px -10px rgba(30,26,23,.45);
+  }
+  .btn:hover{transform:translateY(-2px);background:var(--terracotta);box-shadow:0 18px 40px -12px rgba(196,103,58,.55)}
+  .btn .arrow{display:inline-block;transition:transform .25s}
+  .btn:hover .arrow{transform:translateX(4px)}
+  .btn.ghost{background:transparent;color:var(--soot);box-shadow:none;padding:14px 0;border-radius:0;border-bottom:2px solid var(--soot)}
+  .btn.ghost:hover{background:transparent;color:var(--terracotta);border-color:var(--terracotta);transform:none}
+  .btn.beeswax{background:var(--beeswax);color:var(--soot);box-shadow:0 14px 30px -8px color-mix(in oklab, var(--beeswax), transparent 55%)}
+  .btn.beeswax:hover{background:var(--terracotta);color:var(--linen);box-shadow:0 18px 40px -12px rgba(196,103,58,.55)}
+
+  /* ─────────────────────────── HOME ─────────────────────────── */
+  .home-hero{padding:80px 0 100px}
+  .home-hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center}
+  h1.home-title{
+    font-family:var(--display);font-weight:var(--display-weight);
+    font-size:clamp(60px, 9.5vw, 144px);
+    line-height:var(--display-line);
+    letter-spacing:var(--display-tracking);
+    margin:24px 0 26px;text-wrap:balance;
+  }
+  h1.home-title .swash{color:var(--terracotta);font-style:italic;display:inline-block;transform:translateY(2px) rotate(-2deg)}
+  h1.home-title .under{position:relative;display:inline-block;font-style:italic}
+  h1.home-title .under::after{
+    content:"";position:absolute;left:-2%;right:-2%;bottom:.08em;height:.18em;background:var(--beeswax);z-index:-1;border-radius:8px;
+    transform:scaleX(0);transform-origin:left;animation:swipe 1.1s .4s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  @keyframes swipe{to{transform:scaleX(1)}}
+  .home-sub{font-size:19px;line-height:1.55;max-width:46ch;color:#3a322c;margin-bottom:36px}
+  .home-cta-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+
+  .home-hero-art{position:relative;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center}
+  .candle-stage{position:relative;width:78%;height:88%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .candle-jar{
+    width:78%;height:62%;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.18), transparent 30%, rgba(0,0,0,.08) 100%),
+      linear-gradient(180deg, color-mix(in oklab, var(--terracotta), white 18%), var(--terracotta) 60%, color-mix(in oklab, var(--terracotta), black 30%));
+    border-radius:var(--r-card) var(--r-card) var(--jar-roll) var(--jar-roll);
+    position:relative;
+    box-shadow: inset 0 -30px 60px rgba(0,0,0,.25), 0 30px 50px -20px rgba(30,26,23,.4);
+    transition:border-radius .5s, background .5s;
+  }
+  .candle-label{
+    position:absolute;left:8%;right:8%;top:18%;bottom:18%;
+    background:var(--linen);border-radius:6px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:14px;box-shadow:inset 0 0 0 1px rgba(30,26,23,.15);
+  }
+  .candle-label .no{font-size:11px;letter-spacing:.3em;color:var(--smoke);text-transform:uppercase}
+  .candle-label .nm{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(28px,3.4vw,42px);line-height:1;color:var(--soot);margin:6px 0 8px;letter-spacing:var(--display-tracking)}
+  .candle-label .notes{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--soot);opacity:.7}
+  .candle-label .seal{margin-top:14px;width:38px;height:38px;border-radius:50%;background:var(--terracotta);display:flex;align-items:center;justify-content:center;color:var(--linen);font-family:var(--display);font-weight:var(--display-weight);font-size:18px}
+  .wick{width:3px;height:34px;background:var(--soot);margin-bottom:-2px;border-radius:2px;position:relative;z-index:1}
+  .flame-big{width:30px;height:50px;position:relative;margin-bottom:-12px;z-index:2;animation:flicker 2.4s ease-in-out infinite;transform-origin:bottom center}
+  .flame-big::before,.flame-big::after{content:"";position:absolute;inset:0;border-radius:50% 50% 50% 50% / 65% 65% 40% 40%}
+  .flame-big::before{background:var(--terracotta)}
+  .flame-big::after{background:var(--beeswax);transform:translateY(8px) scale(.55);filter:blur(.4px)}
+  .glow{position:absolute;top:-10%;left:50%;transform:translateX(-50%);width:60%;height:60%;background:radial-gradient(closest-side, color-mix(in oklab, var(--beeswax), transparent 45%), transparent 70%);filter:blur(20px);pointer-events:none;opacity:var(--glow)}
+
+  .sticker{
+    position:absolute;background:var(--soot);color:var(--linen);
+    padding:14px 18px;border-radius:var(--r-sticker);font-size:13px;line-height:1.3;font-weight:500;
+    box-shadow:0 14px 30px -10px rgba(30,26,23,.4);
+    transition:transform .3s cubic-bezier(.2,.7,.2,1);
+  }
+  .sticker b{display:block;font-family:var(--display);font-weight:var(--display-weight);font-size:18px;color:var(--beeswax);margin-bottom:2px;letter-spacing:var(--display-tracking)}
+  .sticker.s1{top:6%;left:-4%;transform:rotate(-6deg)}
+  .sticker.s2{bottom:8%;right:-6%;background:var(--beeswax);color:var(--soot);transform:rotate(5deg)}
+  .sticker.s2 b{color:var(--terracotta)}
+  .home-hero-art:hover .sticker.s1{transform:rotate(-3deg) translateY(-4px)}
+  .home-hero-art:hover .sticker.s2{transform:rotate(2deg) translateY(-4px)}
+
+  /* Home best sellers */
+  .home-bestsellers{padding-top:40px}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:50px;flex-wrap:wrap}
+  .sec-head h2{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(42px,6vw,80px);line-height:var(--display-line);letter-spacing:var(--display-tracking);max-width:16ch}
+  .sec-head h2 em{font-style:italic;color:var(--terracotta)}
+  .sec-head p{max-width:42ch;font-size:17px;line-height:1.55;color:#3a322c}
+
+  .product-grid{display:grid;gap:24px}
+  .product-grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .product-grid.cols-4{grid-template-columns:repeat(4,1fr)}
+  .product-grid.cols-5{grid-template-columns:repeat(5,1fr)}
+  .product{
+    position:relative;background:var(--linen-deep);border-radius:var(--r-card);padding:22px 20px 24px;
+    transition:transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s, background .4s;
+    cursor:pointer;overflow:hidden;
+  }
+  .product::before{
+    content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(80% 70% at 50% 0%, color-mix(in oklab, var(--beeswax), transparent 45%), transparent 70%);transition:opacity .4s;
+  }
+  .product:hover{transform:translateY(-6px);box-shadow:0 30px 50px -20px rgba(30,26,23,.3)}
+  .product:hover::before{opacity:1}
+  .product-vis{
+    aspect-ratio:1/1.05;border-radius:12px;margin-bottom:18px;
+    display:flex;align-items:flex-end;justify-content:center;padding:16px;
+    position:relative;overflow:hidden;
+  }
+  .product-vis .mini-jar{
+    width:62%;aspect-ratio:1/1.3;border-radius:10px 10px 16px 16px;position:relative;
+    box-shadow:inset 0 -16px 30px rgba(0,0,0,.18), 0 10px 24px -10px rgba(30,26,23,.35);
+    transition:transform .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .product:hover .mini-jar{transform:translateY(-4px) rotate(-2deg)}
+  .product-vis .mini-jar::after{
+    content:"";position:absolute;left:14%;right:14%;top:22%;bottom:22%;background:var(--linen);border-radius:3px;box-shadow:inset 0 0 0 1px rgba(30,26,23,.18);
+  }
+  .product-vis .mini-flame{
+    position:absolute;width:10px;height:18px;background:var(--terracotta);border-radius:50% 50% 50% 50% / 65% 65% 40% 40%;
+    left:50%;transform:translateX(-50%);top:18%;animation:flicker 2.4s ease-in-out infinite;
+  }
+  .product-vis .mini-flame::after{content:"";position:absolute;inset:0;background:var(--beeswax);border-radius:inherit;transform:translateY(5px) scale(.55)}
+  /* color variants */
+  .p1 .product-vis{background:linear-gradient(160deg,#efe4cf,#e3d4b3)}
+  .p1 .mini-jar{background:linear-gradient(180deg,#bca7d6,#8d76a8)}
+  .p2 .product-vis{background:linear-gradient(160deg,#dde6e4,#b9c9c6)}
+  .p2 .mini-jar{background:linear-gradient(180deg,#5e6d6a,#3b4845)}
+  .p3 .product-vis{background:linear-gradient(160deg,#ecd9bf,#d9bb8a)}
+  .p3 .mini-jar{background:linear-gradient(180deg,#8a5a35,#5d3a1f)}
+  .p4 .product-vis{background:linear-gradient(160deg,#f1e3c2,#e7cf95)}
+  .p4 .mini-jar{background:linear-gradient(180deg,#d4a04f,#a3722a)}
+  .p5 .product-vis{background:linear-gradient(160deg,#e4cdb5,#c89876)}
+  .p5 .mini-jar{background:linear-gradient(180deg,#5b3a2a,#2f1d14)}
+  .p6 .product-vis{background:linear-gradient(160deg,#e8e9c8,#cdd49a)}
+  .p6 .mini-jar{background:linear-gradient(180deg,#b4c178,#7d8a48)}
+  .p7 .product-vis{background:linear-gradient(160deg,#e0e9ec,#bfd2d8)}
+  .p7 .mini-jar{background:linear-gradient(180deg,#cad7db,#8aa3ac)}
+  .p8 .product-vis{background:linear-gradient(160deg,#ece1cf,#d9c6a8)}
+  .p8 .mini-jar{background:linear-gradient(180deg,#c9b48f,#8d774e)}
+  .p9 .product-vis{background:linear-gradient(160deg,#ede0c8,#d9c19a)}
+  .p9 .mini-jar{background:linear-gradient(180deg,#c9a779,#8a6f44)}
+  .p10 .product-vis{background:linear-gradient(160deg,#d7dbc4,#b7be97)}
+  .p10 .mini-jar{background:linear-gradient(180deg,#7d8a5e,#4f5a3a)}
+  .p11 .product-vis{background:linear-gradient(160deg,#ebd0c2,#d4a392)}
+  .p11 .mini-jar{background:linear-gradient(180deg,#c25a3f,#8a3520)}
+  .p12 .product-vis{background:linear-gradient(160deg,#f0e2d6,#e4c5b5)}
+  .p12 .mini-jar{background:linear-gradient(180deg,#d9b8a8,#a07b6b)}
+  .p13 .product-vis{background:linear-gradient(160deg,#e0d7e3,#c2b1ca)}
+  .p13 .mini-jar{background:linear-gradient(180deg,#b0a9c9,#76699a)}
+  .p14 .product-vis{background:linear-gradient(160deg,#d4bdb8,#b08a85)}
+  .p14 .mini-jar{background:linear-gradient(180deg,#5c2e35,#2b1419)}
+
+  .product-vis .badge{
+    position:absolute;top:12px;left:12px;background:var(--soot);color:var(--linen);
+    font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:6px 10px;border-radius:999px;font-weight:600;
+  }
+  .product-vis .badge.tomato{background:var(--terracotta)}
+  .product-vis .badge.wax{background:var(--beeswax);color:var(--soot)}
+
+  .product h3{font-family:var(--display);font-weight:var(--display-weight);font-size:26px;line-height:1;letter-spacing:var(--display-tracking);margin-bottom:8px;position:relative;z-index:1}
+  .product .notes{font-size:13px;line-height:1.5;color:#5b524a;margin-bottom:18px;position:relative;z-index:1;min-height:2.4em}
+  .product-foot{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;gap:10px}
+  .price{font-family:var(--display);font-weight:var(--display-weight);font-size:22px;letter-spacing:var(--display-tracking)}
+  .add{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--soot);color:var(--linen);
+    padding:9px 14px;border-radius:999px;font-size:13px;font-weight:500;
+    transition:background .25s, transform .25s;cursor:pointer;
+  }
+  .add:hover{background:var(--terracotta);transform:translateY(-1px)}
+  .add.added{background:var(--beeswax);color:var(--soot)}
+
+  /* Home box banner */
+  .home-box-banner{margin:40px 0 100px;padding:0 28px}
+  .banner{
+    background:var(--soot);color:var(--linen);
+    border-radius:var(--r-big);
+    padding:50px 50px;
+    display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:center;
+    position:relative;overflow:hidden;
+    box-shadow:0 30px 50px -20px rgba(30,26,23,.35);
+  }
+  .banner::before{
+    content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");pointer-events:none;
+  }
+  .banner::after{
+    content:"";position:absolute;left:-15%;bottom:-50%;width:55%;aspect-ratio:1/1;border-radius:50%;
+    background:radial-gradient(closest-side, color-mix(in oklab, var(--terracotta), transparent 55%), transparent 70%);pointer-events:none;opacity:var(--glow);
+  }
+  .banner-text{position:relative;z-index:1}
+  .banner .b-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:var(--beeswax)}
+  .banner .b-eyebrow::before{content:"";width:28px;height:1px;background:var(--beeswax)}
+  .banner h3{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(34px,4.5vw,56px);line-height:.95;letter-spacing:var(--display-tracking);margin:14px 0 16px;color:var(--linen)}
+  .banner h3 em{font-style:italic;color:var(--beeswax)}
+  .banner p{font-size:16px;line-height:1.55;color:#d8cfc3;max-width:48ch;margin-bottom:24px}
+  .banner-art{position:relative;height:280px;display:flex;align-items:center;justify-content:center}
+  .mini-crate{
+    width:260px;height:195px;background:
+      linear-gradient(180deg, rgba(255,255,255,.06), transparent 30%, rgba(0,0,0,.2) 100%),
+      linear-gradient(180deg, color-mix(in oklab, var(--terracotta), black 12%), color-mix(in oklab, var(--terracotta), black 38%));
+    border-radius:6px;position:relative;transform:rotate(-6deg);
+    box-shadow:0 30px 40px -10px rgba(0,0,0,.5);
+  }
+  .mini-crate::before{content:"";position:absolute;inset:8%;border:1px dashed rgba(245,239,230,.4);border-radius:4px}
+  .mini-crate::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(2deg);
+    font-family:var(--display);font-weight:var(--display-weight);color:var(--linen);font-size:28px;letter-spacing:.06em}
+  .mini-tape{position:absolute;top:50%;left:32%;width:36%;height:28px;background:color-mix(in oklab, var(--beeswax), transparent 15%);transform:translateY(-50%) rotate(-6deg);border-radius:2px}
+
+  /* ─────────────────────── CANDLES PAGE ─────────────────────── */
+  .page-header{padding:80px 0 60px}
+  .page-header h1{
+    font-family:var(--display);font-weight:var(--display-weight);
+    font-size:clamp(56px,8vw,120px);line-height:var(--display-line);letter-spacing:var(--display-tracking);
+    margin:18px 0 24px;text-wrap:balance;
+  }
+  .page-header h1 em{font-style:italic;color:var(--terracotta)}
+  .page-header p{font-size:18px;line-height:1.55;max-width:54ch;color:#3a322c}
+
+  .candle-strip{
+    background:color-mix(in oklab, var(--beeswax), transparent 75%);
+    border-top:1px solid rgba(30,26,23,.12);border-bottom:1px solid rgba(30,26,23,.12);
+    margin:30px 0 80px;
+  }
+  .candle-strip-inner{display:flex;flex-wrap:wrap;gap:30px 50px;padding:20px 0;font-family:var(--display);font-weight:var(--display-weight);font-size:18px;color:var(--soot);letter-spacing:var(--display-tracking)}
+  .candle-strip-inner span{display:inline-flex;align-items:center;gap:14px}
+  .candle-strip-inner .dot{width:7px;height:7px;background:var(--terracotta);border-radius:50%;display:inline-block}
+
+  /* ─────────────────────── BURROW BOX PAGE ─────────────────────── */
+  .box-hero{padding:80px 0 60px}
+  .box-hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+  .box-hero h1{
+    font-family:var(--display);font-weight:var(--display-weight);
+    font-size:clamp(54px,8vw,124px);line-height:var(--display-line);letter-spacing:var(--display-tracking);
+    margin:20px 0 24px;text-wrap:balance;
+  }
+  .box-hero h1 em{font-style:italic;color:var(--terracotta)}
+  .box-hero p{font-size:19px;line-height:1.55;max-width:48ch;color:#3a322c;margin-bottom:32px}
+  .crate{
+    width:78%;aspect-ratio:1/.78;background:
+      linear-gradient(180deg, rgba(255,255,255,.06), transparent 30%, rgba(0,0,0,.2) 100%),
+      linear-gradient(180deg, color-mix(in oklab, var(--terracotta), black 12%), color-mix(in oklab, var(--terracotta), black 38%));
+    border-radius:8px;position:relative;transform:rotate(-3deg);
+    box-shadow:0 40px 60px -20px rgba(0,0,0,.5);
+    margin:0 auto;max-width:480px;
+  }
+  .crate::before{content:"";position:absolute;inset:8%;border:1px dashed rgba(245,239,230,.4);border-radius:4px}
+  .crate-label{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    background:var(--linen);color:var(--soot);padding:14px 22px;border-radius:8px;
+    box-shadow:0 16px 30px -8px rgba(0,0,0,.4);text-align:center;
+    display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;
+  }
+  .crate-label .month{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--terracotta);font-weight:600}
+  .crate-label .ttl{font-family:var(--display);font-weight:var(--display-weight);font-size:30px;line-height:1;margin-top:4px;letter-spacing:var(--display-tracking)}
+  .ribbon{position:absolute;left:50%;top:-4%;bottom:-4%;width:14%;background:linear-gradient(90deg, rgba(0,0,0,.15), transparent 40%, transparent 60%, rgba(0,0,0,.15)),var(--terracotta);transform:translateX(-50%) rotate(-2deg)}
+  .box-tape{position:absolute;top:-14px;left:30%;width:40%;height:36px;background:color-mix(in oklab, var(--beeswax), transparent 15%);transform:rotate(-6deg);border-radius:2px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+  .box-tape::before{content:"BURROW · BURROW · BURROW";display:block;font-family:var(--display);font-weight:var(--display-weight);font-size:12px;letter-spacing:.12em;color:var(--soot);text-align:center;line-height:36px;opacity:.7}
+
+  /* What's inside */
+  .inside{padding:40px 0 60px}
+  .inside-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .inside-card{
+    background:var(--linen-deep);border-radius:var(--r-card);padding:28px 24px;
+    transition:transform .3s, box-shadow .3s;
+  }
+  .inside-card:hover{transform:translateY(-4px);box-shadow:0 20px 40px -16px rgba(30,26,23,.2)}
+  .inside-card .num{font-family:var(--display);font-weight:var(--display-weight);font-size:42px;color:var(--terracotta);letter-spacing:var(--display-tracking);line-height:1;margin-bottom:14px}
+  .inside-card h4{font-family:var(--display);font-weight:var(--display-weight);font-size:22px;letter-spacing:var(--display-tracking);margin-bottom:8px;line-height:1.1}
+  .inside-card p{font-size:14px;line-height:1.5;color:#5b524a}
+
+  /* Pricing tiers */
+  .tiers{padding:80px 0}
+  .tiers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:50px}
+  .tier{
+    background:var(--linen-deep);border-radius:var(--r-card);padding:36px 30px 32px;
+    position:relative;transition:transform .3s, box-shadow .3s;
+    border:1px solid rgba(30,26,23,.08);
+  }
+  .tier:hover{transform:translateY(-6px);box-shadow:0 24px 50px -18px rgba(30,26,23,.25)}
+  .tier.featured{background:var(--soot);color:var(--linen);border-color:var(--soot)}
+  .tier.featured .tier-flag{position:absolute;top:-12px;left:30px;background:var(--beeswax);color:var(--soot);padding:6px 14px;border-radius:999px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+  .tier-name{font-family:var(--display);font-weight:var(--display-weight);font-size:22px;letter-spacing:var(--display-tracking);margin-bottom:8px}
+  .tier-sub{font-size:13px;color:var(--smoke);margin-bottom:24px;letter-spacing:.04em}
+  .tier.featured .tier-sub{color:#c4b8aa}
+  .tier-price{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
+  .tier-price .amt{font-family:var(--display);font-weight:var(--display-weight);font-size:64px;line-height:1;letter-spacing:var(--display-tracking)}
+  .tier-price .unit{font-size:15px;color:var(--smoke)}
+  .tier.featured .tier-price .unit{color:#c4b8aa}
+  .tier-billed{font-size:13px;color:var(--smoke);margin-bottom:24px}
+  .tier.featured .tier-billed{color:#c4b8aa}
+  .tier-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px;font-size:14px;line-height:1.4}
+  .tier-list li{display:flex;align-items:flex-start;gap:10px}
+  .tier-list .tick{flex:none;width:18px;height:18px;border-radius:50%;background:var(--terracotta);color:var(--linen);display:inline-flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px}
+  .tier .btn{width:100%;justify-content:center}
+  .tier.featured .btn{background:var(--beeswax);color:var(--soot);box-shadow:0 14px 30px -8px color-mix(in oklab, var(--beeswax), transparent 55%)}
+  .tier.featured .btn:hover{background:var(--terracotta);color:var(--linen)}
+
+  .tiers-note{margin-top:32px;text-align:center;font-size:14px;color:#5b524a}
+
+  /* ─────────────────────── STORY PAGE ─────────────────────── */
+  .story-hero{padding:80px 0 50px}
+  .story-hero h1{
+    font-family:var(--display);font-weight:var(--display-weight);
+    font-size:clamp(56px,8vw,124px);line-height:var(--display-line);letter-spacing:var(--display-tracking);
+    margin:20px 0 0;text-wrap:balance;max-width:18ch;
+  }
+  .story-hero h1 em{font-style:italic;color:var(--terracotta)}
+  .story-body{padding:50px 0 100px}
+  .story-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:80px;align-items:flex-start}
+  .story-img{
+    aspect-ratio:4/5;border-radius:var(--r-card);position:relative;overflow:hidden;
+    background:
+      repeating-linear-gradient(45deg, rgba(30,26,23,.06) 0 2px, transparent 2px 16px),
+      linear-gradient(160deg, color-mix(in oklab, var(--linen), var(--terracotta) 35%), var(--terracotta));
+    box-shadow:0 30px 50px -20px rgba(30,26,23,.4);
+    position:sticky;top:90px;
+  }
+  .story-img image-slot{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .story-img .tag{position:absolute;left:24px;bottom:24px;background:var(--linen);padding:10px 14px;border-radius:8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--soot);font-weight:600;z-index:2}
+  .story-img .stamp{
+    position:absolute;top:24px;right:24px;width:96px;height:96px;border:2px dashed var(--linen);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;
+    color:var(--linen);font-family:var(--display);font-weight:var(--display-weight);font-size:13px;line-height:1.1;
+    transform:rotate(-8deg);animation:spin 24s linear infinite;letter-spacing:.06em;z-index:2;
+  }
+  @keyframes spin{to{transform:rotate(352deg)}}
+  .story-prose p{font-size:18px;line-height:1.65;color:#3a322c;margin-bottom:18px;max-width:54ch}
+  .story-prose p:first-of-type{font-size:22px;line-height:1.5;color:var(--soot)}
+  .story-prose p b{color:var(--soot);font-weight:600}
+  .story-prose h3{font-family:var(--display);font-weight:var(--display-weight);font-size:32px;letter-spacing:var(--display-tracking);margin:34px 0 14px}
+  .story-prose h3 em{font-style:italic;color:var(--terracotta)}
+  .story-pulls{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:36px 0 28px}
+  .pull{background:var(--linen-deep);border-radius:14px;padding:20px}
+  .pull .num{font-family:var(--display);font-weight:var(--display-weight);font-size:38px;color:var(--terracotta);line-height:1;letter-spacing:var(--display-tracking)}
+  .pull .lbl{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#5b524a;margin-top:6px}
+  .sig{font-family:var(--display);font-weight:var(--display-weight);font-size:32px;color:var(--soot);margin-top:30px;display:inline-block;transform:rotate(-3deg);letter-spacing:var(--display-tracking)}
+  .sig small{font-family:var(--body);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--smoke);display:block;margin-top:6px;transform:rotate(3deg)}
+  .story-close{margin-top:50px;padding-top:32px;border-top:1px solid rgba(30,26,23,.15);font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(28px,3.5vw,42px);line-height:1.1;letter-spacing:var(--display-tracking);max-width:22ch}
+  .story-close em{font-style:italic;color:var(--terracotta)}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--beeswax);color:var(--soot);position:relative;overflow:hidden;margin-top:60px}
+  footer::before{
+    content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 .12  0 0 0 0 .10  0 0 0 0 .09  0 0 0 .25 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");pointer-events:none;mix-blend-mode:multiply;opacity:.6;
+  }
+  .foot-inner{padding:60px 0 40px;position:relative;z-index:1}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+  .foot-grid h4{font-family:var(--display);font-weight:var(--display-weight);font-size:20px;margin-bottom:14px;letter-spacing:var(--display-tracking)}
+  .foot-grid ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .foot-grid li a{font-size:14px;color:#3a322c;cursor:pointer;transition:color .2s}
+  .foot-grid li a:hover{color:var(--terracotta)}
+  .foot-blurb{font-size:14px;line-height:1.6;color:#3a322c;max-width:32ch;margin-top:14px}
+  .credit{padding:24px 0 28px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(30,26,23,.2);font-size:13px;color:#3a322c;position:relative;z-index:1;flex-wrap:wrap;gap:10px;margin-top:40px}
+
+  /* ─────────── CANDLE CARE ─────────── */
+  .care{padding:80px 0 110px;background:color-mix(in oklab, var(--beeswax), transparent 80%);border-top:1px solid rgba(30,26,23,.1);margin-top:40px;position:relative;overflow:hidden}
+  .care::before{content:"";position:absolute;left:-10%;top:-30%;width:50%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(closest-side, color-mix(in oklab, var(--beeswax), transparent 40%), transparent 70%);pointer-events:none;opacity:var(--glow)}
+  .care .wrap{position:relative;z-index:1}
+  .care-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-top:10px}
+  .care-card{background:var(--linen);border-radius:var(--r-card);padding:28px 22px 26px;border:1px solid rgba(30,26,23,.06);transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s;position:relative}
+  .care-card:hover{transform:translateY(-4px);box-shadow:0 22px 40px -18px rgba(30,26,23,.22)}
+  .care-card .num{font-family:var(--display);font-weight:var(--display-weight);font-size:42px;color:var(--terracotta);letter-spacing:var(--display-tracking);line-height:1;margin-bottom:14px;display:block}
+  .care-card h4{font-family:var(--display);font-weight:var(--display-weight);font-size:22px;letter-spacing:var(--display-tracking);margin-bottom:10px;line-height:1.1}
+  .care-card p{font-size:14px;line-height:1.55;color:#5b524a}
+  .care-foot{margin-top:40px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:32px;border-top:1px dashed rgba(30,26,23,.22)}
+  .care-foot p{font-size:15px;line-height:1.6;color:#3a322c;max-width:60ch;margin:0}
+  .care-foot a.inline{color:var(--terracotta);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+  /* ─────────── LITTLE THINGS ─────────── */
+  .subsec{padding:70px 0}
+  .subsec + .subsec{border-top:1px dashed rgba(30,26,23,.15)}
+  .subsec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:36px;margin-bottom:36px;flex-wrap:wrap}
+  .subsec-head h2{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(40px,5.5vw,72px);line-height:var(--display-line);letter-spacing:var(--display-tracking);max-width:18ch}
+  .subsec-head h2 em{font-style:italic;color:var(--terracotta)}
+  .subsec-head .sh-side{display:flex;flex-direction:column;gap:8px;max-width:44ch}
+  .subsec-head .sh-side .ct{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:var(--smoke)}
+  .subsec-head p{font-size:16px;line-height:1.55;color:#3a322c}
+
+  /* Wax-melt clamshell visuals */
+  .melt-pack{
+    width:72%;aspect-ratio:1.45/1;border-radius:8px;
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);
+    gap:6px;padding:10px;position:relative;
+    box-shadow:inset 0 -12px 22px rgba(0,0,0,.18), 0 12px 26px -10px rgba(30,26,23,.4);
+    transition:transform .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .melt-pack > i{display:block;border-radius:4px;box-shadow:inset 0 -3px 6px rgba(0,0,0,.18), inset 0 2px 3px rgba(255,255,255,.15)}
+  .product:hover .melt-pack{transform:translateY(-4px) rotate(-1.5deg)}
+  .m1 .product-vis{background:linear-gradient(160deg,#f1e3c2,#e7cf95)}
+  .m1 .melt-pack{background:#a3722a}
+  .m1 .melt-pack > i{background:#d4a04f}
+  .m2 .product-vis{background:linear-gradient(160deg,#ece1cf,#d9c6a8)}
+  .m2 .melt-pack{background:#8d774e}
+  .m2 .melt-pack > i{background:#c9b48f}
+  .m3 .product-vis{background:linear-gradient(160deg,#dde6e4,#b9c9c6)}
+  .m3 .melt-pack{background:#3b4845}
+  .m3 .melt-pack > i{background:#5e6d6a}
+  .m4 .product-vis{background:linear-gradient(160deg,#efe4cf,#e3d4b3)}
+  .m4 .melt-pack{background:#8d76a8}
+  .m4 .melt-pack > i{background:#bca7d6}
+
+  /* Room-spray bottle visuals */
+  .spray-bottle{
+    width:32%;aspect-ratio:1/2.7;position:relative;
+    border-radius:6px 6px 14px 14px;
+    box-shadow:inset 0 -14px 22px rgba(0,0,0,.22), inset 0 3px 6px rgba(255,255,255,.2), 0 14px 26px -10px rgba(30,26,23,.4);
+    transition:transform .5s cubic-bezier(.2,.7,.2,1);
+    background-image:linear-gradient(180deg, rgba(255,255,255,.15), transparent 30%, rgba(0,0,0,.2));
+  }
+  .spray-bottle::before{
+    content:"";position:absolute;left:30%;right:30%;top:-18%;height:20%;
+    background:var(--soot);border-radius:3px 3px 6px 6px;
+    box-shadow:inset 0 -3px 6px rgba(0,0,0,.5);
+  }
+  .spray-bottle::after{
+    content:"";position:absolute;left:14%;right:14%;top:40%;height:24%;
+    background:var(--linen);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(30,26,23,.18);
+  }
+  .product:hover .spray-bottle{transform:translateY(-4px) rotate(-2deg)}
+  .sp1 .product-vis{background:linear-gradient(160deg,#e0e9ec,#bfd2d8)}
+  .sp1 .spray-bottle{background-color:#cad7db}
+  .sp2 .product-vis{background:linear-gradient(160deg,#ecd9bf,#d9bb8a)}
+  .sp2 .spray-bottle{background-color:#8a5a35}
+  .sp3 .product-vis{background:linear-gradient(160deg,#e8e9c8,#cdd49a)}
+  .sp3 .spray-bottle{background-color:#b4c178}
+  .sp4 .product-vis{background:linear-gradient(160deg,#d7dbc4,#b7be97)}
+  .sp4 .spray-bottle{background-color:#7d8a5e}
+
+  /* Refill block */
+  .refill{padding:80px 0 110px;background:var(--soot);color:var(--linen);position:relative;overflow:hidden;margin-top:30px}
+  .refill::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");pointer-events:none}
+  .refill::after{content:"";position:absolute;right:-12%;bottom:-50%;width:55%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(closest-side, color-mix(in oklab, var(--terracotta), transparent 55%), transparent 70%);pointer-events:none;opacity:var(--glow)}
+  .refill .wrap{position:relative;z-index:1}
+  .refill-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:center}
+  .refill-art{
+    aspect-ratio:1/1;border-radius:var(--r-big);position:relative;overflow:hidden;
+    background:
+      repeating-linear-gradient(45deg, rgba(245,239,230,.05) 0 2px, transparent 2px 18px),
+      linear-gradient(160deg, color-mix(in oklab, var(--terracotta), black 8%), color-mix(in oklab, var(--terracotta), black 38%));
+    box-shadow:0 30px 50px -20px rgba(0,0,0,.5);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pouch{
+    width:54%;aspect-ratio:.72/1;position:relative;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.14), transparent 30%, rgba(0,0,0,.22)),
+      linear-gradient(180deg, #2a2421, #14110e);
+    border-radius:14px 14px 6px 6px;
+    box-shadow:inset 0 -22px 36px rgba(0,0,0,.35), 0 24px 40px -14px rgba(0,0,0,.5);
+    transform:rotate(-3deg);
+  }
+  .pouch::before{
+    content:"";position:absolute;left:6%;right:6%;top:-4%;height:10%;
+    background:repeating-linear-gradient(90deg, #14110e 0 4px, #3a302a 4px 8px);
+    border-radius:6px 6px 0 0;
+  }
+  .pouch-tag{
+    position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) rotate(-2deg);
+    background:var(--linen);color:var(--soot);padding:16px 22px;border-radius:6px;
+    font-family:var(--display);font-weight:var(--display-weight);text-align:center;letter-spacing:.04em;
+    box-shadow:0 10px 22px rgba(0,0,0,.35);line-height:1;
+  }
+  .pouch-tag b{display:block;font-size:24px}
+  .pouch-tag small{font-family:var(--body);font-weight:500;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--terracotta);display:block;margin-top:6px}
+  .refill-text .eyebrow{color:var(--beeswax);opacity:1}
+  .refill-text .eyebrow::before{background:var(--beeswax);opacity:1}
+  .refill-text h2{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(40px,5.5vw,76px);line-height:.95;letter-spacing:var(--display-tracking);margin:16px 0 22px;color:var(--linen)}
+  .refill-text h2 em{font-style:italic;color:var(--beeswax)}
+  .refill-text p{font-size:17px;line-height:1.65;color:#d8cfc3;margin-bottom:14px;max-width:52ch}
+  .refill-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0 32px}
+  .refill-list li{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.5;color:#d8cfc3}
+  .refill-list .tick{flex:none;width:22px;height:22px;border-radius:50%;background:var(--beeswax);color:var(--soot);display:inline-flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px;font-weight:700}
+  .refill-cta{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .refill-cta .btn{background:var(--beeswax);color:var(--soot);box-shadow:0 14px 30px -8px color-mix(in oklab, var(--beeswax), transparent 55%)}
+  .refill-cta .btn:hover{background:var(--terracotta);color:var(--linen)}
+  .refill-cta small{font-size:13px;color:#c4b8aa}
+  .refill-cta small b{color:var(--linen);font-weight:600}
+
+  /* ─────────── FAQ + CONTACT ─────────── */
+  .faq-section{padding:30px 0 70px}
+  .faq-list{display:flex;flex-direction:column;gap:8px;max-width:900px;margin:0 auto}
+  .faq-item{
+    background:var(--linen-deep);border-radius:var(--r-card);
+    border:1px solid rgba(30,26,23,.08);overflow:hidden;
+    transition:background .3s, box-shadow .3s, border-color .3s;
+  }
+  .faq-item[open]{background:var(--linen);box-shadow:0 16px 34px -18px rgba(30,26,23,.18);border-color:rgba(30,26,23,.12)}
+  .faq-item summary{
+    list-style:none;cursor:pointer;padding:22px 28px;display:flex;align-items:center;gap:18px;
+    font-family:var(--display);font-weight:var(--display-weight);font-size:21px;letter-spacing:var(--display-tracking);line-height:1.2;
+  }
+  .faq-item summary::-webkit-details-marker{display:none}
+  .faq-item summary::after{
+    content:"+";margin-left:auto;font-family:var(--display);font-weight:var(--display-weight);
+    font-size:32px;color:var(--terracotta);transition:transform .3s;line-height:.5;flex:none;
+  }
+  .faq-item[open] summary::after{transform:rotate(45deg)}
+  .faq-item .a{padding:0 28px 26px;font-size:16px;line-height:1.65;color:#3a322c;max-width:72ch}
+  .faq-item .a a{color:var(--terracotta);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+  .contact{padding:60px 0 110px;background:color-mix(in oklab, var(--beeswax), transparent 80%);border-top:1px solid rgba(30,26,23,.1);margin-top:30px;position:relative;overflow:hidden}
+  .contact::before{content:"";position:absolute;right:-10%;top:-30%;width:45%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(closest-side, color-mix(in oklab, var(--beeswax), transparent 40%), transparent 70%);pointer-events:none;opacity:var(--glow)}
+  .contact .wrap{position:relative;z-index:1}
+  .contact-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:60px;align-items:flex-start;margin-top:24px}
+  .contact-side h2{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(34px,4.5vw,60px);letter-spacing:var(--display-tracking);line-height:.95;margin-bottom:18px}
+  .contact-side h2 em{font-style:italic;color:var(--terracotta)}
+  .contact-side p{font-size:16px;line-height:1.6;color:#3a322c;margin-bottom:14px;max-width:40ch}
+  .contact-detail{display:flex;flex-direction:column;gap:18px;margin-top:30px;padding-top:26px;border-top:1px dashed rgba(30,26,23,.22)}
+  .contact-detail .row{display:flex;flex-direction:column;gap:3px}
+  .contact-detail .lbl{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--smoke);font-weight:600}
+  .contact-detail .val{font-family:var(--display);font-weight:var(--display-weight);font-size:22px;letter-spacing:var(--display-tracking);line-height:1.1}
+  .contact-detail .val small{font-family:var(--body);font-weight:500;font-size:13px;color:#5b524a;letter-spacing:0;display:block;margin-top:4px}
+
+  .contact-form{background:var(--linen);border-radius:var(--r-big);padding:38px 38px 32px;box-shadow:0 28px 50px -22px rgba(30,26,23,.22);border:1px solid rgba(30,26,23,.06);position:relative}
+  .field{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .field-row .field{margin-bottom:0}
+  .field label{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:var(--soot)}
+  .field input,.field textarea{
+    background:var(--linen-deep);border:1px solid transparent;border-radius:12px;
+    padding:14px 16px;font:inherit;font-size:16px;color:var(--soot);
+    transition:border-color .25s, background .25s, box-shadow .25s;width:100%;
+    font-family:inherit;
+  }
+  .field textarea{min-height:150px;resize:vertical;line-height:1.55}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--terracotta);background:var(--linen);box-shadow:0 0 0 4px color-mix(in oklab, var(--terracotta), transparent 80%)}
+  .field input::placeholder,.field textarea::placeholder{color:var(--smoke)}
+  .field-row + .field{margin-top:18px}
+  .contact-form .btn{width:100%;justify-content:center;margin-top:6px}
+  .form-note{font-size:12px;color:var(--smoke);margin-top:14px;text-align:center;line-height:1.5}
+  .form-sent{display:none;background:color-mix(in oklab, var(--beeswax), transparent 60%);border-radius:14px;padding:28px 22px;text-align:center;font-size:15px;color:var(--soot);line-height:1.55;margin-top:4px}
+  .form-sent b{font-family:var(--display);font-weight:var(--display-weight);font-size:28px;letter-spacing:var(--display-tracking);display:block;margin-bottom:6px}
+  .contact-form.sent .form-fields{display:none}
+  .contact-form.sent .form-sent{display:block}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:980px){
+    .home-hero-grid,.box-hero-grid,.story-grid{grid-template-columns:1fr;gap:40px}
+    .story-img{position:relative;top:auto;max-width:480px;margin:0 auto}
+    .home-hero-art{aspect-ratio:1/1;max-width:480px;margin:0 auto}
+    .product-grid.cols-3{grid-template-columns:repeat(2,1fr)}
+    .product-grid.cols-4{grid-template-columns:repeat(2,1fr)}
+    .product-grid.cols-5{grid-template-columns:repeat(2,1fr)}
+    .care-grid{grid-template-columns:repeat(2,1fr)}
+    .refill-grid,.contact-grid{grid-template-columns:1fr;gap:36px}
+    .inside-grid{grid-template-columns:repeat(2,1fr)}
+    .tiers-grid{grid-template-columns:1fr;gap:18px}
+    .banner{grid-template-columns:1fr;padding:36px 28px;text-align:center}
+    .banner-art{height:140px}
+    .foot-grid{grid-template-columns:1fr 1fr;gap:30px}
+    section{padding:60px 0}
+    .nav-links{display:none}
+    .nav-links.open{display:flex;position:absolute;top:64px;right:20px;flex-direction:column;background:var(--linen);padding:18px 22px;border-radius:14px;box-shadow:0 20px 40px -16px rgba(30,26,23,.3);gap:14px}
+    .menu-btn{display:inline-flex}
+    .story-pulls{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    .product-grid.cols-3,.product-grid.cols-4,.product-grid.cols-5,.inside-grid,.care-grid{grid-template-columns:1fr}
+    .refill-list{grid-template-columns:1fr}
+    .contact-form{padding:28px 22px}
+    .credit{flex-direction:column;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- ─────────── NAV ─────────── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="logo" data-go="home">
+      <span class="flame" aria-hidden="true"></span>
+      <span>Burrow</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a data-go="home">Home</a>
+      <a data-go="candles">Candles</a>
+      <a data-go="lil">Little Things</a>
+      <a data-go="box">The Burrow Box</a>
+      <a data-go="story">Our Story</a>
+      <a data-go="faq">FAQ</a>
+    </div>
+    <button class="cart-btn" id="cart-toggle" aria-label="Open cart">
+      <svg class="cart-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5.5 8.5h13l-1.1 11.2a1.5 1.5 0 0 1-1.5 1.3H8.1a1.5 1.5 0 0 1-1.5-1.3L5.5 8.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M9 8.5V6.5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span class="cart-badge" id="cart-count" data-empty="1">0</span>
+    </button>
+    <button class="menu-btn" aria-label="Menu" id="menu-btn">☰</button>
+  </div>
+</nav>
+
+<!-- ═══════════ HOME PAGE ═══════════ -->
+<main class="page active" data-page="home" data-screen-label="01 Home">
+
+  <section class="home-hero">
+    <div class="wrap">
+      <div class="home-hero-grid">
+        <div>
+          <span class="eyebrow">SMALL-BATCH · HAND-POURED IN MAINE</span>
+          <h1 class="home-title">
+            Scent your <span class="under">sanctuary</span>,<br/>
+            <span class="swash">stay</span> a while.
+          </h1>
+          <p class="home-sub">Candles, melts, and sprays for the kind of evenings where the only thing on the schedule is “become one with the couch.” We make the scents; you make the plans (or don’t).</p>
+          <div class="home-cta-row">
+            <a class="btn" data-go="candles">Shop candles <span class="arrow">→</span></a>
+            <a class="btn ghost" data-go="box">Or join the Burrow Box</a>
+          </div>
+        </div>
+        <div class="home-hero-art">
+          <div class="glow"></div>
+          <div class="sticker s1"><b>No. 04</b>Sunday Nap<br/>burns 48 hrs</div>
+          <div class="sticker s2"><b>New</b>Bread Hour<br/>is back, finally</div>
+          <div class="candle-stage">
+            <div class="flame-big" aria-hidden="true"></div>
+            <div class="wick" aria-hidden="true"></div>
+            <div class="candle-jar">
+              <div class="candle-label">
+                <span class="no">No. 04 · 8 oz</span>
+                <span class="nm">Sunday Nap</span>
+                <span class="notes">Vanilla · Sandalwood</span>
+                <span class="seal">B</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-bestsellers">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>The <em>regulars.</em></h2>
+        <p>Three scents that the studio refuses to let us discontinue. (We&rsquo;ve tried. They started a petition.)</p>
+      </div>
+      <div class="product-grid cols-3">
+        <article class="product p1">
+          <div class="product-vis"><span class="badge wax">Bestseller</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Sunday Nap</h3>
+          <p class="notes">Warm vanilla · Sandalwood</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p2">
+          <div class="product-vis"><span class="badge">Top shelf</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Cabin Rain</h3>
+          <p class="notes">Pine · Petrichor · Cedar</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p5">
+          <div class="product-vis"><span class="badge tomato">Slow burn</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>The Den</h3>
+          <p class="notes">Woodsmoke · Amber · Clove</p>
+          <div class="product-foot"><span class="price">$24</span><button class="add">Add to cart</button></div>
+        </article>
+      </div>
+      <div style="margin-top:40px;display:flex;justify-content:center">
+        <a class="btn ghost" data-go="candles">See the whole shelf →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="home-box-banner">
+    <div class="banner">
+      <div class="banner-text">
+        <span class="b-eyebrow">The Burrow Box</span>
+        <h3>A new reason<br/>to <em>stay in.</em></h3>
+        <p>Two candles, a wax melt, and a handwritten note about what we&rsquo;ve been smelling lately. Delivered monthly. Skippable, swappable, cancelable.</p>
+        <a class="btn beeswax" data-go="box">Tell me more <span class="arrow">→</span></a>
+      </div>
+      <div class="banner-art">
+        <div class="mini-crate"><div class="mini-tape"></div></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════ CANDLES PAGE ═══════════ -->
+<main class="page" data-page="candles" data-screen-label="02 Candles">
+
+  <section class="page-header">
+    <div class="wrap">
+      <span class="eyebrow">The shelf</span>
+      <h1>Candles, for <em>occasions</em><br/>and non-occasions.</h1>
+      <p>
+        Every one is hand-poured in 8&nbsp;oz amber glass, with a coconut-soy wax blend
+        and a cotton wick that won&rsquo;t mushroom on you. Burn time is 48-ish hours,
+        give or take how often you&rsquo;ve been &ldquo;just checking on it.&rdquo;
+      </p>
+    </div>
+  </section>
+
+  <div class="candle-strip">
+    <div class="wrap">
+      <div class="candle-strip-inner">
+        <span><i class="dot"></i> 48-hour burn time</span>
+        <span><i class="dot"></i> Coconut-soy blend</span>
+        <span><i class="dot"></i> Cotton wick, clean burn</span>
+        <span><i class="dot"></i> Phthalate-free fragrances</span>
+        <span><i class="dot"></i> Refills always welcome</span>
+      </div>
+    </div>
+  </div>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="product-grid cols-5">
+        <article class="product p1">
+          <div class="product-vis"><span class="badge wax">Bestseller</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Sunday Nap</h3>
+          <p class="notes">Warm vanilla · Sandalwood</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p2">
+          <div class="product-vis"><span class="badge">Top shelf</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Cabin Rain</h3>
+          <p class="notes">Pine · Petrichor · Cedar</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p3">
+          <div class="product-vis"><span class="badge tomato">Staff pick</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Old Pages</h3>
+          <p class="notes">Musty paper · Tobacco · Leather</p>
+          <div class="product-foot"><span class="price">$24</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p4">
+          <div class="product-vis"><span class="badge wax">New</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Bread Hour</h3>
+          <p class="notes">Brown butter · Cardamom · Oat</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p5">
+          <div class="product-vis"><span class="badge tomato">Slow burn</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>The Den</h3>
+          <p class="notes">Woodsmoke · Amber · Clove</p>
+          <div class="product-foot"><span class="price">$24</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p6">
+          <div class="product-vis"><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Porch Light</h3>
+          <p class="notes">Citronella · Basil · Salt air</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p7">
+          <div class="product-vis"><span class="badge">Seasonal</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Snow Day</h3>
+          <p class="notes">Fir · Peppermint · Woodsmoke</p>
+          <div class="product-foot"><span class="price">$24</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p8">
+          <div class="product-vis"><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>First Sweater</h3>
+          <p class="notes">Wool · Cedar · Warm vanilla</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p9">
+          <div class="product-vis"><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Slow Morning</h3>
+          <p class="notes">Coffee · Oat milk · Honey</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p10">
+          <div class="product-vis"><span class="badge wax">Staff pick</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Stove On</h3>
+          <p class="notes">Rosemary · Sage · Brown butter</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p11">
+          <div class="product-vis"><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Tomato Vine</h3>
+          <p class="notes">Tomato leaf · Basil · Black pepper</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p12">
+          <div class="product-vis"><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Inside Voice</h3>
+          <p class="notes">Chamomile · Warm milk · Fig</p>
+          <div class="product-foot"><span class="price">$24</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p13">
+          <div class="product-vis"><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Cold Pillow</h3>
+          <p class="notes">Lavender · Crisp linen · White musk</p>
+          <div class="product-foot"><span class="price">$22</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product p14">
+          <div class="product-vis"><span class="badge tomato">Slow burn</span><div class="mini-jar"></div><div class="mini-flame"></div></div>
+          <h3>Last Light</h3>
+          <p class="notes">Incense · Plum · Smouldering wood</p>
+          <div class="product-foot"><span class="price">$24</span><button class="add">Add to cart</button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="care">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">Candle Care</span>
+          <h2 style="margin-top:14px">Be <em>kind</em><br/>to your candle.</h2>
+        </div>
+        <p>None of this is hard, but a couple of gentle habits will keep a candle burning longer, evener, and a whole lot prettier. Light it like you mean it.</p>
+      </div>
+      <div class="care-grid">
+        <div class="care-card">
+          <span class="num">01</span>
+          <h4>The first light</h4>
+          <p>Burn until the whole top is liquid edge-to-edge — about 60 to 90 minutes. Wax has a memory, and this is you teaching it manners.</p>
+        </div>
+        <div class="care-card">
+          <span class="num">02</span>
+          <h4>Trim the wick</h4>
+          <p>Snip it to a tidy ¼&nbsp;inch before every relight. A long wick smokes, mushrooms, and sulks. Nobody wants that.</p>
+        </div>
+        <div class="care-card">
+          <span class="num">03</span>
+          <h4>Skip the tunnel</h4>
+          <p>Let the melt pool reach the glass every single burn. Short cameos dig craters; a proper sit-down keeps things even.</p>
+        </div>
+        <div class="care-card">
+          <span class="num">04</span>
+          <h4>Burn smart</h4>
+          <p>Four hours max per sitting, never alone in the room, and a polite distance from drafts, curtains, and curious paws.</p>
+        </div>
+        <div class="care-card">
+          <span class="num">05</span>
+          <h4>Tuck it in</h4>
+          <p>Lid on, somewhere cool and out of the sun. Sunlight fades the scent, heat warps the wax — closets and shelves are friends.</p>
+        </div>
+      </div>
+      <div class="care-foot">
+        <p>Reached the last half-inch? Don&rsquo;t torch it &mdash; that&rsquo;s the part that fights back. Pop the empty jar in the freezer, lift the wax disc out, and send the vessel back through our <a class="inline" data-go="lil">refill program</a>. We&rsquo;ll re-pour it for half-price.</p>
+        <a class="btn" data-go="lil">Shop refills <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════ LITTLE THINGS PAGE ═══════════ -->
+<main class="page" data-page="lil" data-screen-label="03 Little Things">
+
+  <section class="page-header">
+    <div class="wrap">
+      <span class="eyebrow">The little things</span>
+      <h1>Little <em>things</em>,<br/>big rooms.</h1>
+      <p>
+        The under-$20 corner of the shop. For when a full candle is overkill, when
+        you&rsquo;ve worn your favourite jar to the bottom, or when you just want
+        the hallway to smell like Sunday Nap too.
+      </p>
+    </div>
+  </section>
+
+  <section class="subsec" style="padding-top:30px">
+    <div class="wrap">
+      <div class="subsec-head">
+        <div>
+          <span class="eyebrow">No. 01 · Wax Melts</span>
+          <h2 style="margin-top:14px">Wax <em>melts.</em></h2>
+        </div>
+        <div class="sh-side">
+          <span class="ct">Six cubes · ~8 hours each</span>
+          <p>Pop one in your warmer for the same scent we love, minus the flame. Easier on rentals, kids, cats, and forgetful evenings.</p>
+        </div>
+      </div>
+      <div class="product-grid cols-4">
+        <article class="product m1">
+          <div class="product-vis"><span class="badge wax">Pack of 6</span><div class="melt-pack"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <h3>Honeyed Hour</h3>
+          <p class="notes">Beeswax · Bergamot · Amber</p>
+          <div class="product-foot"><span class="price">$12</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product m2">
+          <div class="product-vis"><span class="badge wax">Pack of 6</span><div class="melt-pack"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <h3>Library Quiet</h3>
+          <p class="notes">Old books · Cedar · Vetiver</p>
+          <div class="product-foot"><span class="price">$12</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product m3">
+          <div class="product-vis"><span class="badge wax">Pack of 6</span><div class="melt-pack"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <h3>Tea &amp; Toast</h3>
+          <p class="notes">Earl grey · Brown butter · Oat</p>
+          <div class="product-foot"><span class="price">$12</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product m4">
+          <div class="product-vis"><span class="badge tomato">New</span><div class="melt-pack"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <h3>Wool Socks</h3>
+          <p class="notes">Lavender · Wool · Warm vanilla</p>
+          <div class="product-foot"><span class="price">$12</span><button class="add">Add to cart</button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="subsec">
+    <div class="wrap">
+      <div class="subsec-head">
+        <div>
+          <span class="eyebrow">No. 02 · Room Sprays</span>
+          <h2 style="margin-top:14px">Room <em>sprays.</em></h2>
+        </div>
+        <div class="sh-side">
+          <span class="ct">100 ml · ~300 spritzes</span>
+          <p>For the in-between moments &mdash; before guests, after dinner, during that one Zoom call. Two pumps, room handled.</p>
+        </div>
+      </div>
+      <div class="product-grid cols-4">
+        <article class="product sp1">
+          <div class="product-vis"><span class="badge">100 ml</span><div class="spray-bottle"></div></div>
+          <h3>Linen Drawer</h3>
+          <p class="notes">Cotton · White musk · Cool iris</p>
+          <div class="product-foot"><span class="price">$18</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product sp2">
+          <div class="product-vis"><span class="badge">100 ml</span><div class="spray-bottle"></div></div>
+          <h3>Kettle&rsquo;s On</h3>
+          <p class="notes">Black tea · Cardamom · Honey</p>
+          <div class="product-foot"><span class="price">$18</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product sp3">
+          <div class="product-vis"><span class="badge tomato">Fresh</span><div class="spray-bottle"></div></div>
+          <h3>Open Window</h3>
+          <p class="notes">Mint · Green leaf · Lemon zest</p>
+          <div class="product-foot"><span class="price">$18</span><button class="add">Add to cart</button></div>
+        </article>
+        <article class="product sp4">
+          <div class="product-vis"><span class="badge">100 ml</span><div class="spray-bottle"></div></div>
+          <h3>After Rain</h3>
+          <p class="notes">Petrichor · Moss · Soft cedar</p>
+          <div class="product-foot"><span class="price">$18</span><button class="add">Add to cart</button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="refill">
+    <div class="wrap">
+      <div class="refill-grid">
+        <div class="refill-art">
+          <div class="pouch">
+            <div class="pouch-tag">
+              <b>Refill</b>
+              <small>Half-price re-pour</small>
+            </div>
+          </div>
+        </div>
+        <div class="refill-text">
+          <span class="eyebrow">No. 03 · Refills</span>
+          <h2>Don&rsquo;t bin<br/>the <em>jar.</em></h2>
+          <p>
+            Every Burrow vessel is built to outlive the candle inside it. Send your
+            empties back &mdash; or drop them off if you&rsquo;re local &mdash; and we&rsquo;ll
+            scrub them down, re-pour them with the scent of your choosing, and ship
+            them home for half the price of a new one.
+          </p>
+          <p>
+            It saves you a few dollars and saves us a perfectly good piece of amber
+            glass from a landfill. Everyone wins. (Especially the glass.)
+          </p>
+          <ul class="refill-list">
+            <li><span class="tick">✓</span> 50% off every refilled jar, forever</li>
+            <li><span class="tick">✓</span> Free return label with three or more</li>
+            <li><span class="tick">✓</span> Pick a new scent, or keep your usual</li>
+            <li><span class="tick">✓</span> 5-day turnaround once we&rsquo;ve got it</li>
+          </ul>
+          <div class="refill-cta">
+            <a class="btn" data-go="faq">How it works <span class="arrow">→</span></a>
+            <small>Questions? <b>refills@burrow.studio</b></small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════ BURROW BOX PAGE ═══════════ -->
+<main class="page" data-page="box" data-screen-label="04 Burrow Box">
+
+  <section class="box-hero">
+    <div class="wrap">
+      <div class="box-hero-grid">
+        <div>
+          <span class="eyebrow">The Burrow Box · Monthly</span>
+          <h1>A new reason<br/>to <em>stay in.</em></h1>
+          <p>
+            Every month we pack a little surprise: two freshly poured candles, one matching
+            wax melt, and a handwritten note from us about what we&rsquo;ve been burning lately.
+            Skip a month, swap a scent, or cancel any time: no hard feelings, ever.
+          </p>
+          <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+            <a class="btn" href="#tiers" onclick="document.getElementById('tiers').scrollIntoView({behavior:'smooth',block:'start'});return false;">See plans <span class="arrow">→</span></a>
+            <span style="font-size:14px;color:#5b524a">From <b style="color:var(--soot)">$38/mo</b> · free shipping</span>
+          </div>
+        </div>
+        <div>
+          <div class="crate" style="margin: 0px 5px 0px 58px">
+            <div class="ribbon"></div>
+            <div class="crate-label">
+              <span class="month">May · No. 14</span>
+              <span class="ttl" style="text-align: center">Burrow Box</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="inside">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>What&rsquo;s in the <em>box.</em></h2>
+        <p>The same things you&rsquo;d give a friend who&rsquo;s had a long week — just in a box, from us, every month.</p>
+      </div>
+      <div class="inside-grid">
+        <div class="inside-card">
+          <div class="num">01</div>
+          <h4>Two full-size candles</h4>
+          <p>Hand-poured the week your box ships. One safe-bet scent, one we think you should try.</p>
+        </div>
+        <div class="inside-card">
+          <div class="num">02</div>
+          <h4>One matching wax melt</h4>
+          <p>For the office, the closet, the bathroom — anywhere a candle would feel like overkill.</p>
+        </div>
+        <div class="inside-card">
+          <div class="num">03</div>
+          <h4>A handwritten scent note</h4>
+          <p>What we&rsquo;ve been burning, why we picked it, and the song that goes with it. Yes, really.</p>
+        </div>
+        <div class="inside-card">
+          <div class="num">04</div>
+          <h4>First dibs on new scents</h4>
+          <p>Subscribers smell every release before the rest of the internet. Lifetime 10% off, too.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tiers" id="tiers">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Pick a <em>pace.</em></h2>
+        <p>Commit to nothing, or commit to a little. Save more the longer you stay. The longer plan also gets you better mail days.</p>
+      </div>
+      <div class="tiers-grid">
+        <div class="tier">
+          <span class="tier-name">Month-to-Month</span>
+          <p class="tier-sub">Try it on. Bail any time.</p>
+          <div class="tier-price"><span class="amt">$48</span><span class="unit">/mo</span></div>
+          <p class="tier-billed">Billed monthly · free shipping</p>
+          <ul class="tier-list">
+            <li><span class="tick">✓</span> Two candles, one wax melt, monthly</li>
+            <li><span class="tick">✓</span> Skip, swap, or cancel any time</li>
+            <li><span class="tick">✓</span> Handwritten scent note</li>
+          </ul>
+          <button class="btn">Start the box <span class="arrow">→</span></button>
+        </div>
+
+        <div class="tier featured">
+          <span class="tier-flag">Most popular</span>
+          <span class="tier-name">3 Months</span>
+          <p class="tier-sub">Get through a whole season.</p>
+          <div class="tier-price"><span class="amt">$42</span><span class="unit">/mo</span></div>
+          <p class="tier-billed">$126 every three months · save $18</p>
+          <ul class="tier-list">
+            <li><span class="tick">✓</span> Everything in Month-to-Month</li>
+            <li><span class="tick">✓</span> Subscriber-only quarterly scent</li>
+            <li><span class="tick">✓</span> First dibs on new releases</li>
+            <li><span class="tick">✓</span> 10% off everything in the shop</li>
+          </ul>
+          <button class="btn">Start the box <span class="arrow">→</span></button>
+        </div>
+
+        <div class="tier">
+          <span class="tier-name">6 Months</span>
+          <p class="tier-sub">A whole half-year of cozy.</p>
+          <div class="tier-price"><span class="amt">$38</span><span class="unit">/mo</span></div>
+          <p class="tier-billed">$228 every six months · save $60</p>
+          <ul class="tier-list">
+            <li><span class="tick">✓</span> Everything in 3 Months</li>
+            <li><span class="tick">✓</span> One free room spray (your pick)</li>
+            <li><span class="tick">✓</span> Annual mystery candle, on us</li>
+            <li><span class="tick">✓</span> A holiday card, hand-signed</li>
+          </ul>
+          <button class="btn">Start the box <span class="arrow">→</span></button>
+        </div>
+      </div>
+      <p class="tiers-note">Gifting? Every plan can be sent as a gift with a custom note — pick the date and we&rsquo;ll do the rest.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════ OUR STORY PAGE ═══════════ -->
+<main class="page" data-page="story" data-screen-label="05 Our Story">
+
+  <section class="story-hero">
+    <div class="wrap">
+      <span class="eyebrow">Hi, we&rsquo;re Burrow</span>
+      <h1>It started, as these things do, on a <em>very</em> slow Sunday.</h1>
+    </div>
+  </section>
+
+  <section class="story-body">
+    <div class="wrap">
+      <div class="story-grid">
+        <div class="story-img">
+          <image-slot id="story-photo" shape="rect" placeholder="Drop in a studio photo — the team pouring, the kitchen, Lucy the shop dog…"></image-slot>
+          <div class="stamp">POURED · IN · MAINE ·<br/>SINCE · 2021 ·</div>
+          <span class="tag">Our kitchen, ~ 7pm</span>
+        </div>
+        <div class="story-prose">
+          <p>
+            Burrow began in a thrifted double boiler, in a too-small Portland kitchen, on
+            the kind of January Sunday where the most you can ask of yourself is &ldquo;exist.&rdquo;
+            We were tired of candle aisles that all smelled like a teenager&rsquo;s body spray —
+            so we started pouring our own.
+          </p>
+          <p>
+            The first batch was a disaster (rest in peace, &ldquo;Soft Linen&rdquo; — you smelled like a hotel
+            laundry room). The second was a little better. The fourteenth one was <b>Sunday Nap</b>,
+            and our friends wouldn&rsquo;t stop asking for it, so here we are.
+          </p>
+
+          <h3>What we <em>actually</em> care about.</h3>
+          <p>
+            Burrow exists because the home should feel like the most generous room in your day —
+            not the most stylish. So we use a coconut-soy wax blend, cotton wicks, and fragrance
+            oils made without phthalates or anything you&rsquo;d rather not breathe in. Every
+            candle is poured, labeled, and packed by us (and occasionally Lucy, the shop dog, in a strictly supervisory capacity).
+          </p>
+
+          <div class="story-pulls">
+            <div class="pull"><div class="num">14</div><div class="lbl">Scents in rotation</div></div>
+            <div class="pull"><div class="num">2,800+</div><div class="lbl">Candles poured / mo</div></div>
+            <div class="pull"><div class="num">0</div><div class="lbl">Things we&rsquo;d call &ldquo;artisanal&rdquo;</div></div>
+          </div>
+
+          <h3>The unpretentious part.</h3>
+          <p>
+            We&rsquo;re not a lifestyle brand. We don&rsquo;t have a manifesto, an aesthetic guide,
+            or strong feelings about minimalism. We make candles for the long evenings, the
+            &ldquo;please-let-this-week-be-over&rdquo; Thursdays, the rainy weekend mornings where
+            you&rsquo;re mostly horizontal. That&rsquo;s the whole pitch.
+          </p>
+          <p>
+            Thanks for being here, by the way. Stay a while.
+          </p>
+
+          <span class="sig">
+            — Nora &amp; Sasha
+            <small>FOUNDERS · CHIEF POURERS</small>
+          </span>
+
+          <div class="story-close">
+            Scent your <em>sanctuary.</em><br/>The rest of it can wait.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════ FAQ & CONTACT PAGE ═══════════ -->
+<main class="page" data-page="faq" data-screen-label="06 FAQ & Contact">
+
+  <section class="page-header">
+    <div class="wrap">
+      <span class="eyebrow">FAQ &amp; Contact</span>
+      <h1>The <em>answers</em><br/>page.</h1>
+      <p>
+        Most of what people ask, in one place. Can&rsquo;t find what you&rsquo;re after?
+        Scroll on down &mdash; there&rsquo;s a real person at the other end of the form,
+        and they&rsquo;re generally pretty quick.
+      </p>
+    </div>
+  </section>
+
+  <section class="faq-section">
+    <div class="wrap">
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>What&rsquo;s actually in a Burrow candle?</summary>
+          <div class="a">
+            A coconut-soy wax blend, a cotton wick, and phthalate-free fragrance oils.
+            No paraffin, no dyes, no &ldquo;mystery synthetic.&rdquo; If you can&rsquo;t pronounce
+            it, it&rsquo;s probably not in there. Full ingredient list on every product page.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>How does the Burrow Box work?</summary>
+          <div class="a">
+            Pick a pace &mdash; monthly, quarterly, or every six months &mdash; and we ship
+            two freshly poured candles, a matching wax melt, and a handwritten note about
+            what we&rsquo;ve been burning lately. Skip a month, swap a scent, or cancel any
+            time. <a data-go="box">See the plans →</a>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Tell me more about the refill program.</summary>
+          <div class="a">
+            Send any empty Burrow jar back (or drop it off if you&rsquo;re local), and
+            we&rsquo;ll scrub it, re-pour it with the scent of your choosing, and ship
+            it home for half the price of a new one. Return label&rsquo;s free if you&rsquo;re
+            sending three or more. <a data-go="lil">More on refills →</a>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>My candle is tunneling. Did I break it?</summary>
+          <div class="a">
+            You did not break it &mdash; the wax is just being shy. Burn it for a solid 3-hour
+            stretch and the pool should reach the glass again. If it doesn&rsquo;t, write us
+            and we&rsquo;ll sort you out. The full ritual lives over on the
+            <a data-go="candles">Candles page</a>.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Do you wrap gifts?</summary>
+          <div class="a">
+            We do, gladly, and at no charge. Tick the gift box at checkout and add a note
+            &mdash; we&rsquo;ll hand-write it onto our linen card, leave the price off the
+            packing slip, and tuck the whole thing into our kraft gift sleeve.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq-section" style="padding-top:0;padding-bottom:90px">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:36px">
+        <div>
+          <span class="eyebrow">Shipping &amp; Returns</span>
+          <h2 style="margin-top:14px">The <em>logistics</em> bit.</h2>
+        </div>
+        <p>Less fun than the candles, but worth knowing. Bookmark it for the next time something turns up wonky.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>How long until my order ships?</summary>
+          <div class="a">
+            We pour and pack Tuesday through Friday, so orders placed by 2&nbsp;pm ET
+            generally leave the studio the next business day. Tracking lands in your
+            inbox the moment it&rsquo;s on the truck. Domestic ground delivery is
+            usually 3 to 5 business days from there.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>What does shipping cost?</summary>
+          <div class="a">
+            Free over $60 inside the US, $6 flat below. Need it faster? Two-day at
+            checkout is $14, overnight is $24 &mdash; both are best-effort and not
+            guaranteed for the candle&rsquo;s travel mood.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Do you ship internationally?</summary>
+          <div class="a">
+            Canada, the UK, and the EU, yes &mdash; the cart shows live rates and
+            estimates at checkout (usually 7 to 14 business days, plus customs).
+            Anywhere else, drop us a note with your address and we&rsquo;ll tell you
+            honestly whether the candle will survive the trip.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>What&rsquo;s your return policy?</summary>
+          <div class="a">
+            Unburned, unopened orders can come home within 30 days for a full refund &mdash;
+            we&rsquo;ll cover return shipping inside the US. Lit it already and the scent
+            wasn&rsquo;t for you? Write to us. We don&rsquo;t want you stuck with a candle
+            you don&rsquo;t love, and we&rsquo;d rather swap it than have it sit on a shelf.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>My order arrived damaged. What now?</summary>
+          <div class="a">
+            Take a quick photo of the box, the candle, and the packing slip, and send
+            them to <a>hello@burrow.studio</a> within seven days. We&rsquo;ll get a
+            replacement in the post the same day &mdash; no return needed, no forms to
+            fill in, no &ldquo;please hold for an agent.&rdquo; Glass happens; we&rsquo;ll fix it.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div class="contact-side">
+          <span class="eyebrow">Say hello</span>
+          <h2 style="margin-top:14px">Drop us a <em>note.</em></h2>
+          <p>
+            Whether it&rsquo;s a question, a scent suggestion, or a photo of your dog
+            sleeping next to a lit candle &mdash; we read every message. We usually write
+            back within a day, two on weekends.
+          </p>
+          <div class="contact-detail">
+            <div class="row">
+              <span class="lbl">Email</span>
+              <span class="val">hello@burrow.studio<small>For everything except refills</small></span>
+            </div>
+            <div class="row">
+              <span class="lbl">Studio</span>
+              <span class="val">142 Anderson St<small>Portland, Maine · By appointment</small></span>
+            </div>
+            <div class="row">
+              <span class="lbl">Hours</span>
+              <span class="val">Tue – Fri<small>9 am – 5 pm ET · We pour Mondays</small></span>
+            </div>
+          </div>
+        </div>
+        <form class="contact-form" id="contact-form" novalidate>
+          <div class="form-fields">
+            <div class="field-row">
+              <div class="field">
+                <label for="cf-name">Your name</label>
+                <input id="cf-name" name="name" type="text" placeholder="Nora B." required />
+              </div>
+              <div class="field">
+                <label for="cf-email">Email</label>
+                <input id="cf-email" name="email" type="email" placeholder="nora@gmail.com" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="cf-msg">What&rsquo;s up?</label>
+              <textarea id="cf-msg" name="message" placeholder="Tell us as much or as little as you like. Scent suggestions especially welcome." required></textarea>
+            </div>
+            <button type="submit" class="btn">Send it our way <span class="arrow">→</span></button>
+            <p class="form-note">We&rsquo;ll only use your email to write back. No newsletter sneak attack.</p>
+          </div>
+          <div class="form-sent">
+            <b>Got it &mdash; thanks.</b>
+            We&rsquo;ll write back within a day or so. Light something while you wait.
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════ FOOTER (shared) ═══════════ -->
+<footer>
+  <div class="foot-inner wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" data-go="home"><span class="flame"></span><span>Burrow</span></a>
+        <p class="foot-blurb">Small-batch candles &amp; home fragrance,<br/>hand-poured in Portland, Maine.<br/>Scent your sanctuary.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul>
+          <li><a data-go="candles">All candles</a></li>
+          <li><a data-go="lil">The little things</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Hang out</h4>
+        <ul>
+          <li><a data-go="story">Our story</a></li>
+          <li><a data-go="box">The Burrow Box</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>The fine print</h4>
+        <ul>
+          <li><a data-go="faq">FAQ &amp; contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="credit">
+      <span>© 2026 Burrow Studio · Made warmly in Maine</span>
+      <span>Instagram · TikTok · Pinterest</span>
+    </div>
+  </div>
+</footer>
+
+<script src="image-slot.js"></script>
+
+<!-- ─── CART PANEL ─── -->
+<div class="cart-overlay" id="cart-overlay" aria-hidden="true"></div>
+<aside class="cart-panel" id="cart-panel" aria-label="Cart">
+  <header class="cart-head">
+    <div>
+      <h3>Your basket</h3>
+      <small id="cart-head-count">Empty</small>
+    </div>
+    <button class="cart-close" id="cart-close" aria-label="Close cart">✕</button>
+  </header>
+  <div class="cart-items" id="cart-items"></div>
+  <footer class="cart-foot">
+    <div class="cart-totals">
+      <div class="row"><span>Shipping</span><span class="amt" id="cart-shipping">Free</span></div>
+      <div class="row sub"><span>Subtotal</span><span class="amt" id="cart-subtotal">$0</span></div>
+    </div>
+    <p class="cart-note">Shipping &amp; tax sorted at checkout. Free over $60.</p>
+    <button class="btn cart-checkout" id="cart-checkout" disabled>Checkout <span class="arrow">→</span></button>
+  </footer>
+</aside>
+
+<!-- ─── TWEAKS ─── -->
+<div id="tweaks-root"></div>
+
+<script>
+  // ── PAGE SWITCHING ───────────────────────────────────────────────
+  const PAGES = ['home','candles','lil','box','story','faq'];
+
+  function showPage(name, opts){
+    if(!PAGES.includes(name)) name = 'home';
+    document.querySelectorAll('.page').forEach(p => {
+      if(p.dataset.page === name){
+        p.classList.remove('active');
+        // re-trigger animation
+        void p.offsetWidth;
+        p.classList.add('active');
+      } else {
+        p.classList.remove('active');
+      }
+    });
+    document.querySelectorAll('[data-go]').forEach(a => {
+      a.classList.toggle('current', a.dataset.go === name && a.closest('.nav-links'));
+    });
+    // Close mobile menu on nav
+    document.getElementById('nav-links').classList.remove('open');
+    if(!opts?.silent){
+      history.replaceState(null, '', '#' + name);
+      window.scrollTo({top:0, behavior:'instant'});
+    }
+  }
+
+  // Delegated click: anything with data-go is a page link
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-go]');
+    if(!link) return;
+    e.preventDefault();
+    showPage(link.dataset.go);
+  });
+
+  // Hash routing on load + back/forward
+  function fromHash(){
+    const h = (location.hash || '').replace('#','');
+    showPage(PAGES.includes(h) ? h : 'home', {silent:true});
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+
+  // ── ADD TO CART ──────────────────────────────────────────────────
+  const cart = [];
+  const cartBtn = document.getElementById('cart-toggle');
+  const cartPanel = document.getElementById('cart-panel');
+  const cartOverlay = document.getElementById('cart-overlay');
+  const cartItemsEl = document.getElementById('cart-items');
+  const cartBadge = document.getElementById('cart-count');
+  const cartSubtotalEl = document.getElementById('cart-subtotal');
+  const cartShippingEl = document.getElementById('cart-shipping');
+  const cartCheckoutBtn = document.getElementById('cart-checkout');
+  const cartHeadCount = document.getElementById('cart-head-count');
+
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const money = (n) => '$' + n.toFixed(0);
+
+  function renderCart(){
+    const totalQty = cart.reduce((n,i) => n + i.qty, 0);
+    cartBadge.textContent = totalQty;
+    cartBadge.dataset.empty = totalQty === 0 ? '1' : '0';
+    cartHeadCount.textContent = totalQty === 0 ? 'Empty' : (totalQty + (totalQty === 1 ? ' item' : ' items'));
+
+    if(cart.length === 0){
+      cartItemsEl.innerHTML = `
+        <div class="cart-empty">
+          <div class="cart-empty-flame" aria-hidden="true"></div>
+          <b>Your basket&rsquo;s empty.</b>
+          <span>Light something up &mdash;<br/>your couch will appreciate it.</span>
+        </div>`;
+    } else {
+      cartItemsEl.innerHTML = cart.map((it) => `
+        <div class="cart-item" data-id="${it.id}">
+          <div class="cart-swatch" style="background:${it.swatch}"></div>
+          <div class="cart-info">
+            <h4>${it.name}</h4>
+            <div class="ci-notes">${it.notes}</div>
+            <div class="qty-row">
+              <div class="qty">
+                <button data-act="dec" aria-label="Decrease">−</button>
+                <span class="count">${it.qty}</span>
+                <button data-act="inc" aria-label="Increase">+</button>
+              </div>
+              <button class="ci-remove" data-act="remove">Remove</button>
+            </div>
+          </div>
+          <div class="cart-price">${money(it.price * it.qty)}</div>
+        </div>`).join('');
+    }
+
+    const subtotal = cart.reduce((n,i) => n + i.price * i.qty, 0);
+    const freeShipping = subtotal >= 60 || subtotal === 0;
+    cartSubtotalEl.textContent = money(subtotal);
+    cartShippingEl.textContent = freeShipping ? 'Free' : '$6';
+    cartCheckoutBtn.disabled = cart.length === 0;
+  }
+
+  function openCart(){ document.body.classList.add('cart-open'); }
+  function closeCart(){ document.body.classList.remove('cart-open'); }
+
+  cartBtn.addEventListener('click', openCart);
+  cartOverlay.addEventListener('click', closeCart);
+  document.getElementById('cart-close').addEventListener('click', closeCart);
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && document.body.classList.contains('cart-open')) closeCart();
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.add');
+    if(!btn) return;
+    e.stopPropagation();
+    const product = btn.closest('.product');
+    if(!product) return;
+    const name = product.querySelector('h3').textContent.trim();
+    const notes = product.querySelector('.notes').textContent.trim();
+    const price = parseFloat(product.querySelector('.price').textContent.replace(/[^0-9.]/g,'')) || 0;
+    const jar = product.querySelector('.mini-jar');
+    const swatch = jar ? getComputedStyle(jar).backgroundImage : 'var(--terracotta)';
+    const id = slug(name);
+    const existing = cart.find((i) => i.id === id);
+    if(existing) existing.qty += 1;
+    else cart.push({ id, name, notes, price, qty: 1, swatch });
+
+    cartBtn.classList.remove('bump');
+    void cartBtn.offsetWidth;
+    cartBtn.classList.add('bump');
+
+    btn.classList.add('added');
+    const original = btn.textContent;
+    btn.textContent = '✓ Added';
+    setTimeout(() => { btn.classList.remove('added'); btn.textContent = original; }, 1200);
+
+    renderCart();
+  });
+
+  cartItemsEl.addEventListener('click', (e) => {
+    const item = e.target.closest('.cart-item');
+    const act = e.target.dataset.act;
+    if(!item || !act) return;
+    const i = cart.findIndex((x) => x.id === item.dataset.id);
+    if(i < 0) return;
+    if(act === 'inc') cart[i].qty += 1;
+    else if(act === 'dec'){
+      cart[i].qty -= 1;
+      if(cart[i].qty <= 0) cart.splice(i, 1);
+    } else if(act === 'remove') cart.splice(i, 1);
+    renderCart();
+  });
+
+  renderCart();
+
+  // ── MOBILE MENU ──────────────────────────────────────────────────
+  document.getElementById('menu-btn').addEventListener('click', () => {
+    document.getElementById('nav-links').classList.toggle('open');
+  });
+
+  // ── CONTACT FORM ─────────────────────────────────────────────────
+  const contactForm = document.getElementById('contact-form');
+  if(contactForm){
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = contactForm.querySelector('#cf-name').value.trim();
+      const email = contactForm.querySelector('#cf-email').value.trim();
+      const msg = contactForm.querySelector('#cf-msg').value.trim();
+      if(!name || !email || !msg) return;
+      contactForm.classList.add('sent');
+    });
+  }
+</script>
+
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel">
+  const BURROW_TWEAKS = /*EDITMODE-BEGIN*/{
+    "mood": ["#c4673a","#f0bea4","#f5efe6","#1e1a17","#a89f96"],
+    "voice": "block",
+    "energy": "cozy"
+  }/*EDITMODE-END*/;
+
+  const MOODS = [
+    ["#c4673a","#f0bea4","#f5efe6","#1e1a17","#a89f96"], // Hearth Blush
+    ["#c4673a","#f2d97e","#f5efe6","#1e1a17","#a89f96"], // Hearth Honey
+    ["#b8553a","#d4a44e","#ecdcc5","#14110d","#8a7e72"], // Den
+    ["#8b6b3a","#b3c188","#ece6d2","#1f2520","#98a094"], // Garden
+  ];
+  const VOICES = {
+    serif:  { family: '"Instrument Serif", "Times New Roman", serif', weight: 400, line: '.92', tracking: '-.015em' },
+    chunky: { family: '"Caprasimo", "Times New Roman", serif',        weight: 400, line: '.92', tracking: '-.02em'  },
+    block:  { family: '"Bricolage Grotesque", system-ui, sans-serif', weight: 800, line: '.88', tracking: '-.035em' },
+  };
+  const ENERGIES = {
+    hush: { grain: .15, glow: .35, motion: 1.4, rCard: '6px',  rBig: '14px', rSticker: '6px',  jarRoll: '10px' },
+    cozy: { grain: .35, glow: 1.0, motion: 1.0, rCard: '18px', rBig: '32px', rSticker: '14px', jarRoll: '30px' },
+    loud: { grain: .55, glow: 1.6, motion: .78, rCard: '28px', rBig: '48px', rSticker: '22px', jarRoll: '44px' },
+  };
+
+  function applyTweaks(t){
+    const r = document.documentElement.style;
+    const [terracotta, beeswax, linen, soot, smoke] = t.mood;
+    r.setProperty('--terracotta', terracotta);
+    r.setProperty('--beeswax', beeswax);
+    r.setProperty('--linen', linen);
+    r.setProperty('--soot', soot);
+    r.setProperty('--smoke', smoke);
+    const v = VOICES[t.voice] || VOICES.block;
+    r.setProperty('--display', v.family);
+    r.setProperty('--display-weight', v.weight);
+    r.setProperty('--display-line', v.line);
+    r.setProperty('--display-tracking', v.tracking);
+    const e = ENERGIES[t.energy] || ENERGIES.cozy;
+    r.setProperty('--grain', e.grain);
+    r.setProperty('--glow', e.glow);
+    r.setProperty('--motion', e.motion);
+    r.setProperty('--r-card', e.rCard);
+    r.setProperty('--r-big', e.rBig);
+    r.setProperty('--r-sticker', e.rSticker);
+    r.setProperty('--jar-roll', e.jarRoll);
+  }
+  applyTweaks(BURROW_TWEAKS);
+
+  function BurrowTweaks(){
+    const [t, setTweak] = useTweaks(BURROW_TWEAKS);
+    React.useEffect(() => { applyTweaks(t); }, [t]);
+    return (
+      <TweaksPanel title="Burrow · Tweaks">
+        <TweakSection label="Mood" />
+        <TweakColor label="Palette" value={t.mood} options={MOODS}
+                    onChange={(v) => setTweak('mood', v)} />
+        <TweakSection label="Voice" />
+        <TweakRadio label="Display font" value={t.voice}
+          options={[
+            { value: 'serif',  label: 'Serif' },
+            { value: 'chunky', label: 'Chunky' },
+            { value: 'block',  label: 'Block' },
+          ]}
+          onChange={(v) => setTweak('voice', v)} />
+        <TweakSection label="Energy" />
+        <TweakRadio label="Vibe" value={t.energy}
+          options={[
+            { value: 'hush', label: 'Hush' },
+            { value: 'cozy', label: 'Cozy' },
+            { value: 'loud', label: 'Loud' },
+          ]}
+          onChange={(v) => setTweak('energy', v)} />
+      </TweaksPanel>
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('tweaks-root')).render(<BurrowTweaks />);
+</script>
+
+</body>
+</html>
